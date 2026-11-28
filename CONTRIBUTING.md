@@ -210,7 +210,24 @@ SPRING_H2_CONSOLE_ENABLED=false \
 ./mvnw -B spring-boot:run
 ```
 
-Em outro terminal, espere `GET http://localhost:8080/teste` responder 200 e então:
+Em outro terminal, aguarde a API responder antes de iniciar o smoke test. No Git Bash, use tentativas com limite de tempo (em vez de um `sleep` fixo):
+
+```bash
+pronta=0
+for i in $(seq 1 90); do
+  if curl -fsS --connect-timeout 2 --max-time 5 http://localhost:8080/teste >/dev/null; then
+    pronta=1
+    break
+  fi
+  sleep 2
+done
+if [ "$pronta" != 1 ]; then
+  echo "API não respondeu em até 180 segundos" >&2
+  exit 1
+fi
+```
+
+Então rode:
 
 ```bash
 bash scripts/smoke-test-integracao.sh http://localhost:8080
@@ -220,4 +237,6 @@ VITE_API_BASE_URL=http://localhost:8080 npm run build
 npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 ```
 
-O script confere API no ar, ingestão nos dois vocabulários, idempotência, estado atual, histórico, payload inválido, 404 e CORS das origens `http://localhost:5173` e `http://localhost:4173`. Encerre a API e o preview ao terminar.
+O script confere API no ar, ingestão nos dois vocabulários, idempotência, estado atual, histórico, payload inválido, 404 e CORS das origens `http://localhost:5173` e `http://localhost:4173`. O job do CI também baixa o `index.html` e o bundle JavaScript servidos pelo preview e confirma que o bundle foi construído apontando para `http://localhost:8080`.
+
+Ao terminar localmente, encerre os processos da API e do preview com `Ctrl+C` nos respectivos terminais. No CI, ambos são encerrados em uma etapa executada mesmo quando uma etapa anterior falha.

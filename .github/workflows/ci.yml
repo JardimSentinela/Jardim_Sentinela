@@ -263,6 +263,23 @@ jobs:
             echo "::error::O preview respondeu 200 com corpo vazio."
             exit 1
           fi
+          asset="$(sed -n 's/.*src=\"\([^\"]*\.js\)\".*/\1/p' "$GITHUB_WORKSPACE/ci-logs/frontend-index.html" | head -n 1)"
+          if [ -z "$asset" ]; then
+            echo "::error::O index servido não referencia o bundle JavaScript de produção."
+            cat "$GITHUB_WORKSPACE/ci-logs/frontend-index.html"
+            exit 1
+          fi
+          asset_url="http://127.0.0.1:4173${asset}"
+          asset_code="$(curl -s -o "$GITHUB_WORKSPACE/ci-logs/frontend-bundle.js" -w '%{http_code}' --connect-timeout 2 --max-time 5 "$asset_url" || true)"
+          if [ "$asset_code" != "200" ] || [ ! -s "$GITHUB_WORKSPACE/ci-logs/frontend-bundle.js" ]; then
+            echo "::error::O bundle referenciado pelo index não foi servido (HTTP ${asset_code}): ${asset_url}"
+            exit 1
+          fi
+          if ! grep -Fq 'http://localhost:8080' "$GITHUB_WORKSPACE/ci-logs/frontend-bundle.js"; then
+            echo "::error::O bundle de produção não contém a URL da API configurada para a integração."
+            exit 1
+          fi
+          echo "Bundle de produção servido e configurado para http://localhost:8080."
 
       - name: Publicar logs
         if: always()
