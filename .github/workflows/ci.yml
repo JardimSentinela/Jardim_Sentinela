@@ -1,26 +1,30 @@
 name: CI
 
-# Roda em todo pull request e nos pushes para develop e main.
+# Responde, a cada mudança, se a API, o dashboard e o firmware seguem
+# funcionando sozinhos e se a stack sobe junta. Sem segredos, hardware ou
+# serviço externo: o firmware cai no secrets.example.h e a API usa H2 em memória.
 on:
   pull_request:
+    branches: [main, develop]
     types: [opened, synchronize, reopened, ready_for_review]
   push:
-    branches: [develop, main]
+    branches: [main, develop]
   workflow_dispatch:
 
-# Um push novo no mesmo PR/branch cancela a execução anterior.
+# Um push novo na mesma branch ou PR cancela a execução anterior.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   api:
-    name: API (testes)
+    name: API (testes e pacote)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: api-jardim-sentinela
@@ -38,10 +42,13 @@ jobs:
       - name: Garantir permissão de execução no wrapper
         run: chmod +x mvnw
 
-      - name: Rodar testes (./mvnw test)
+      - name: Rodar testes
         run: ./mvnw -B -ntp test
 
-      - name: Publicar relatório de testes
+      - name: Empacotar
+        run: ./mvnw -B -ntp package -DskipTests
+
+      - name: Publicar relatórios do Surefire
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -50,27 +57,26 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Publicar JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-jar
+          path: api-jardim-sentinela/target/api-jardim-sentinela-*.jar
+          if-no-files-found: error
+          retention-days: 7
+
   frontend:
     name: Frontend (lint, testes e build)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
 
-      # O frontend entra na develop pelo PR #19. Enquanto ele não existir,
-      # as etapas abaixo são ignoradas em vez de falhar o pipeline.
-      - name: Verificar se o frontend existe
-        id: frontend
-        run: |
-          if [ -f frontend/package.json ]; then
-            echo "existe=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "existe=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::frontend/package.json não existe neste branch; etapa de frontend ignorada."
-          fi
-
       - name: Configurar Node 22
-        if: steps.frontend.outputs.existe == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -78,59 +84,211 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Instalar dependências
-        if: steps.frontend.outputs.existe == 'true'
-        working-directory: frontend
         run: npm ci --no-audit --no-fund
 
       - name: Lint
-        if: steps.frontend.outputs.existe == 'true'
-        working-directory: frontend
         run: npm run lint
 
-      # Usa --if-present porque no PR #19 o script de teste ainda não existia (só entra no PR #26)
       - name: Testes (Vitest)
-        if: steps.frontend.outputs.existe == 'true'
-        working-directory: frontend
-        run: npm test --if-present
+        run: npm test
 
       - name: Build
-        if: steps.frontend.outputs.existe == 'true'
-        working-directory: frontend
         run: npm run build
 
+      - name: Publicar dist
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+          if-no-files-found: ignore
+          retention-days: 7
+
   firmware:
-    name: Firmware (testes de host)
+    name: Firmware (host, receptor e compilação)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: esp32
     steps:
       - uses: actions/checkout@v4
 
-      - name: Verificar se os testes de host existem
-        id: firmware
-        run: |
-          if [ -f esp32/test/host/run_tests.py ]; then
-            echo "existe=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "existe=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::esp32/test/host/run_tests.py não existe neste branch; etapa de firmware ignorada."
-          fi
-
       - name: Configurar Python 3.12
-        if: steps.firmware.outputs.existe == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      # O runner ubuntu-latest já traz g++ com C++17.
-      - name: Rodar testes de host
-        if: steps.firmware.outputs.existe == 'true'
-        working-directory: esp32
+      - name: Cache do PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/pip
+          key: pio-${{ runner.os }}-py3.12-${{ hashFiles('esp32/platformio.ini') }}
+          restore-keys: |
+            pio-${{ runner.os }}-py3.12-
+
+      - name: Conferir g++ com C++17
+        run: |
+          g++ -std=c++17 -x c++ -o /tmp/ci-cpp17 - <<'EOF'
+          int main() { return 0; }
+          EOF
+
+      - name: Testes de host
         run: python3 test/host/run_tests.py --verbose
 
-      - name: Rodar testes do receptor local
-        if: steps.firmware.outputs.existe == 'true'
-        working-directory: esp32
+      - name: Autoteste do receptor
+        run: python3 test/receiver/test_receber.py
+
+      - name: Instalar PlatformIO
+        run: python3 -m pip install --upgrade platformio
+
+      - name: Compilar firmware
         run: |
-          if [ -f test/receiver/test_receber.py ]; then
-            python3 test/receiver/test_receber.py
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/ci-logs"
+          pio run 2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/firmware-build.log"
+
+      - name: Publicar log e binário
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-build
+          path: |
+            ci-logs/firmware-build.log
+            esp32/.pio/build/**/*.bin
+          if-no-files-found: ignore
+          retention-days: 7
+
+  integracao:
+    name: Integracao (smoke e preview)
+    needs: [api, frontend, firmware]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: api-jardim-sentinela/pom.xml
+
+      - name: Configurar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Preparar logs
+        run: mkdir -p ci-logs
+
+      # H2 em memória, sem o arquivo ./data. Sem o perfil simulacao: a idade
+      # máxima da tendência fica em 180s e o smoke não fica sensível a atraso.
+      - name: Subir a API
+        working-directory: api-jardim-sentinela
+        run: |
+          chmod +x mvnw
+          SPRING_DATASOURCE_URL='jdbc:h2:mem:ci;DB_CLOSE_DELAY=-1' \
+          SPRING_H2_CONSOLE_ENABLED=false \
+          ./mvnw -B -ntp spring-boot:run > "$GITHUB_WORKSPACE/ci-logs/api.log" 2>&1 &
+          echo $! > "$GITHUB_WORKSPACE/ci-logs/api.pid"
+
+      - name: Aguardar GET /teste
+        run: |
+          set -euo pipefail
+          pid="$(cat ci-logs/api.pid)"
+          pronta=0
+          codigo="000"
+          for i in $(seq 1 90); do
+            if ! kill -0 "$pid" 2>/dev/null; then
+              echo "::error::A API encerrou antes de responder em GET /teste."
+              tail -n 120 ci-logs/api.log || true
+              exit 1
+            fi
+            codigo="$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 2 --max-time 5 http://127.0.0.1:8080/teste || true)"
+            if [ "$codigo" = "200" ]; then
+              echo "API pronta: GET /teste = 200 (tentativa $i)."
+              pronta=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$pronta" != 1 ]; then
+            echo "::error::GET http://127.0.0.1:8080/teste não respondeu 200 em 180s (último código: ${codigo})."
+            tail -n 120 ci-logs/api.log || true
+            exit 1
           fi
+
+      - name: Smoke test de integração
+        run: |
+          set -o pipefail
+          bash scripts/smoke-test-integracao.sh http://localhost:8080 | tee ci-logs/smoke-test.log
+
+      - name: Servir o frontend de produção
+        working-directory: frontend
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          VITE_API_BASE_URL=http://localhost:8080 npm run build
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort \
+            > "$GITHUB_WORKSPACE/ci-logs/frontend-preview.log" 2>&1 &
+          echo $! > "$GITHUB_WORKSPACE/ci-logs/preview.pid"
+          pronta=0
+          codigo="000"
+          for i in $(seq 1 30); do
+            codigo="$(curl -s -o "$GITHUB_WORKSPACE/ci-logs/frontend-index.html" -w '%{http_code}' --connect-timeout 2 --max-time 5 http://127.0.0.1:4173/ || true)"
+            if [ "$codigo" = "200" ]; then
+              echo "Preview no ar: GET / = 200 (tentativa $i)."
+              pronta=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$pronta" != 1 ]; then
+            echo "::error::O vite preview não respondeu 200 em http://127.0.0.1:4173/ (último código: ${codigo})."
+            tail -n 80 "$GITHUB_WORKSPACE/ci-logs/frontend-preview.log" || true
+            exit 1
+          fi
+          if [ ! -s "$GITHUB_WORKSPACE/ci-logs/frontend-index.html" ]; then
+            echo "::error::O preview respondeu 200 com corpo vazio."
+            exit 1
+          fi
+
+      - name: Publicar logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integracao-logs
+          path: ci-logs/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Encerrar API e preview
+        if: always()
+        run: |
+          set +e
+          if [ -f ci-logs/api.pid ]; then
+            pid="$(cat ci-logs/api.pid)"
+            kill "$pid" 2>/dev/null
+            pkill -P "$pid" 2>/dev/null
+          fi
+          if [ -f ci-logs/preview.pid ]; then
+            pid="$(cat ci-logs/preview.pid)"
+            kill "$pid" 2>/dev/null
+            pkill -P "$pid" 2>/dev/null
+          fi
+          if command -v fuser >/dev/null 2>&1; then
+            fuser -k 8080/tcp 2>/dev/null
+            fuser -k 4173/tcp 2>/dev/null
+          fi
+          exit 0

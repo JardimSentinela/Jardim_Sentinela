@@ -13,6 +13,7 @@ Este documento estabelece as diretrizes e padrões para versionamento, nomenclat
 4. [Jira Smart Commits (Ações Automáticas)](#4-jira-smart-commits-ações-automáticas)
 5. [Padronização de Pull Requests (PRs)](#5-padronização-de-pull-requests-prs)
 6. [Fluxo de Trabalho Passo a Passo](#6-fluxo-de-trabalho-passo-a-passo)
+7. [Como reproduzir o CI localmente](#7-como-reproduzir-o-ci-localmente)
 
 ---
 
@@ -155,3 +156,68 @@ Ao abrir um Pull Request no GitHub:
 ---
 
 *Dúvidas sobre o fluxo de contribuição? Fale com os mantenedores do projeto Jardim Sentinela.* 🚀
+
+---
+
+## 7. Como reproduzir o CI localmente
+
+O GitHub Actions (`.github/workflows/ci.yml`) executa quatro jobs: **API (testes e pacote)**, **Frontend (lint, testes e build)**, **Firmware (host, receptor e compilação)** e **Integracao (smoke e preview)**. Eles disparam em `push` e `pull request` para `main` e `develop`, e também pelo botão **Run workflow** na aba Actions.
+
+Versões usadas no runner: **Java 17**, **Node.js 22**, **Python 3.12**. O firmware compila sem `secrets.h` (`config.h` cai em `secrets.example.h`).
+
+### API
+
+```bash
+cd api-jardim-sentinela
+./mvnw -B test
+./mvnw -B package -DskipTests
+```
+
+No Windows, troque `./mvnw` por `mvnw.cmd`.
+
+### Frontend
+
+```bash
+cd frontend
+npm ci
+npm run lint
+npm test
+npm run build
+```
+
+`npm test` já chama o Vitest em modo `run`, sem watch.
+
+### Firmware
+
+É preciso Python 3.11+ e `g++` com C++17. A compilação baixa a toolchain do PlatformIO na primeira vez.
+
+```bash
+cd esp32
+python3 test/host/run_tests.py --verbose
+python3 test/receiver/test_receber.py
+python3 -m pip install --upgrade platformio
+pio run
+```
+
+### Integração
+
+O smoke test **grava leituras**. Suba a API com H2 em memória. No Windows, use o Git Bash.
+
+```bash
+cd api-jardim-sentinela
+SPRING_DATASOURCE_URL='jdbc:h2:mem:ci;DB_CLOSE_DELAY=-1' \
+SPRING_H2_CONSOLE_ENABLED=false \
+./mvnw -B spring-boot:run
+```
+
+Em outro terminal, espere `GET http://localhost:8080/teste` responder 200 e então:
+
+```bash
+bash scripts/smoke-test-integracao.sh http://localhost:8080
+
+cd frontend
+VITE_API_BASE_URL=http://localhost:8080 npm run build
+npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
+```
+
+O script confere API no ar, ingestão nos dois vocabulários, idempotência, estado atual, histórico, payload inválido, 404 e CORS das origens `http://localhost:5173` e `http://localhost:4173`. Encerre a API e o preview ao terminar.
