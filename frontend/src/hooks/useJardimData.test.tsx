@@ -336,4 +336,88 @@ describe('useJardimData', () => {
     expect(result.current.jardim?.nivelCm).toBe(11)
     expect(result.current.historico[0]?.nivelCm).toBe(11)
   })
+
+  // [SCRUM-46] Recuperação: o dashboard não pode ficar preso no erro depois que a API volta.
+
+  it('recupera depois de uma falha total: o erro some e os dados novos aparecem (Tentar novamente)', async () => {
+    fetchJardimMock.mockRejectedValueOnce(new ApiError('API fora do ar', 0, 'REDE'))
+    fetchHistoricoMock.mockRejectedValueOnce(new ApiError('API fora do ar', 0, 'REDE'))
+
+    const { result } = renderHook(() =>
+      useJardimData('J01', { intervaloPollingMs: 60_000 }),
+    )
+
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(result.current.jardim).toBeNull()
+    expect(result.current.erroJardim).toBeInstanceOf(ApiError)
+    expect(result.current.erroHistorico).toBeInstanceOf(ApiError)
+
+    const aposRecuperar = { ...jardim, nivelCm: 42.5, totalLeituras: 13 }
+    fetchJardimMock.mockResolvedValue(aposRecuperar)
+    fetchHistoricoMock.mockResolvedValue([leitura])
+
+    await act(async () => {
+      await result.current.refetch()
+    })
+
+    expect(result.current.jardim).toEqual(aposRecuperar)
+    expect(result.current.historico).toEqual([leitura])
+    expect(result.current.erroJardim).toBeNull()
+    expect(result.current.erroHistorico).toBeNull()
+    expect(result.current.alerta).not.toBeNull()
+  })
+
+  it('com dado antigo na tela e a API fora, o dado fica; ao voltar, é substituído e o erro some', async () => {
+    fetchJardimMock.mockResolvedValueOnce(jardim)
+    fetchHistoricoMock.mockResolvedValueOnce([leitura])
+
+    const { result } = renderHook(() =>
+      useJardimData('J01', { intervaloPollingMs: 60_000 }),
+    )
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    fetchJardimMock.mockRejectedValueOnce(new ApiError('API fora do ar', 0, 'REDE'))
+    fetchHistoricoMock.mockRejectedValueOnce(new ApiError('API fora do ar', 0, 'REDE'))
+    await act(async () => {
+      await result.current.refetch()
+    })
+    expect(result.current.jardim).toEqual(jardim)
+    expect(result.current.erroJardim).toBeInstanceOf(ApiError)
+
+    const maisNovo = { ...jardim, nivelCm: 55, totalLeituras: 20, estado: 'TRANSBORDANDO' }
+    fetchJardimMock.mockResolvedValue(maisNovo)
+    fetchHistoricoMock.mockResolvedValue([{ ...leitura, nivelCm: 55 }])
+    await act(async () => {
+      await result.current.refetch()
+    })
+
+    expect(result.current.jardim).toEqual(maisNovo)
+    expect(result.current.historico[0]?.nivelCm).toBe(55)
+    expect(result.current.erroJardim).toBeNull()
+    expect(result.current.erroHistorico).toBeNull()
+  })
+
+  it('volta sozinho pelo polling, sem o usuário clicar em Tentar novamente', async () => {
+    fetchJardimMock.mockResolvedValue(jardim)
+    fetchHistoricoMock.mockResolvedValue([leitura])
+    fetchJardimMock.mockRejectedValueOnce(new ApiError('API fora do ar', 0, 'REDE'))
+    fetchHistoricoMock.mockRejectedValueOnce(new ApiError('API fora do ar', 0, 'REDE'))
+
+    // O hook impõe o mínimo de 1 s entre consultas.
+    const { result } = renderHook(() =>
+      useJardimData('J01', { intervaloPollingMs: 1000 }),
+    )
+
+    await waitFor(() => expect(result.current.erroJardim).toBeInstanceOf(ApiError))
+    expect(result.current.jardim).toBeNull()
+
+    await waitFor(
+      () => {
+        expect(result.current.jardim).toEqual(jardim)
+        expect(result.current.erroJardim).toBeNull()
+        expect(result.current.erroHistorico).toBeNull()
+      },
+      { timeout: 5000 },
+    )
+  })
 })
