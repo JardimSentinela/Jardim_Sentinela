@@ -61,8 +61,14 @@ static void agendarNovaTentativa(int codigo) {
     snprintf(g_ultimoErro, sizeof(g_ultimoErro), "codec: linha invalida");
   } else if (codigo == -5) {
     espera = 60000;  // g_ultimoErro ja foi preenchido por contarRejeicaoQuadro
+  } else if (codigo == 408) {
+    // [SCRUM-46] Request Timeout é transitório (o servidor ou o caminho estava lento):
+    // backoff curto, como um 5xx, e não os 5 min de um erro de contrato.
+    espera = backoffMs(g_falhasConsecutivas);
+    snprintf(g_ultimoErro, sizeof(g_ultimoErro), "http 408");
   } else if (codigo >= 400 && codigo < 500) {
     // Erro de contrato é sistêmico: para a fila e retenta em 5 min (INC 5).
+    // 400/422 de UM registro tem tratamento próprio (quarentena, abaixo).
     espera = 300000;
     snprintf(g_ultimoErro, sizeof(g_ultimoErro), "http %d (contrato)", codigo);
   } else if (codigo < 0) {
