@@ -24,17 +24,22 @@ Tenório Calado.
 
 ---
 
-## Resumo das pendências (tudo o que ainda precisa de decisão do grupo)
+## Pendências: fechadas em 28/11/2026
 
-| Item | Onde | Quem decide (segundo os PRs/relatórios) |
+Todas as pendências que estavam abertas foram **fechadas** por Júlia Tenório Calado em 28/11/2026
+(SCRUM-46 / IN-02), **mantendo os valores atuais**; **a comunicar ao grupo**. Mudar qualquer um
+exigiria reensaiar o totem no Wokwi, e o prazo de entrega é 03/12. Onde as seções abaixo dizem
+"Provisório" ou "A confirmar", leia: o valor está decidido e **não foi calibrado com dados de campo**.
+
+| Item | Onde | Decisão final |
 |---|---|---|
-| Limiares do estado físico (22/45/60 cm) e histerese de 2 cm | §3, §3.1 | grupo |
-| Padrão sonoro e piscar do ALAGADO | §4.1, §4.2 | grupo |
-| Regra do som em `TRANSBORDANDO` + tendência `INSUFICIENTE` | §4.3 | grupo (relatório da Tarefa C, §5.2.1) |
-| Janela, tolerância e idade máxima da tendência | §5.2 | revisar com dados de campo |
-| Relógio da tendência no firmware: `tMs` do boot × `timestamp` absoluto | §5.2 | grupo |
-| Estado vindo da sonda HW-02 (T1592 só valida protocolo) | §8 | grupo confirmar |
-| Drenagem lenta: expor na API? Eventos T1592 entram? (**issue #29**) | Anexo A | grupo |
+| Limiares do estado físico (22/45/60 cm) e histerese de 2 cm | §3, §3.1 | **Mantidos.** |
+| Padrão sonoro e piscar do ALAGADO | §4.1, §4.2 | **Mantidos** (3 pulsos de 150 ms a cada 2 s; ALAGADO pisca a 1 s). |
+| Regra do som em `TRANSBORDANDO` + tendência `INSUFICIENTE` | §4.3 | **Mantida: soa.** Custo conhecido: depois de um reinício, por ~4 min no hardware (~25 s na simulação), o alarme pode soar com o nível estável ou caindo. |
+| Janela, tolerância e idade máxima da tendência | §5.2 | **Mantidos** (N = 5, 1,5 cm, 3 × o intervalo do snapshot). Sem calibração com dados de campo. |
+| Relógio da tendência no firmware: `tMs` do boot × `timestamp` absoluto | §5.2 | **Mantém `tMs` dentro do boot** no firmware; a API usa `recebidoEm`. |
+| Estado vindo da sonda HW-02 (T1592 só valida protocolo) | §8 | **Confirmado.** |
+| Drenagem lenta: expor na API? Eventos T1592 entram? (**issue #29**) | Anexo A.1 | **Não exposta** na API nem no dashboard nesta entrega. A API continua aceitando eventos T1592 e snapshots. |
 
 ---
 
@@ -255,6 +260,67 @@ nem alerta oficial; o padrão nunca é contínuo, para ser distinto de qualquer 
   (§6.2).
 - **Status:** **Em vigor.**
 
+### A.4 Quarentena de registro rejeitado (SCRUM-46, IN-02)
+- **Problema:** qualquer 4xx parava a fila inteira (nova tentativa a cada 5 min). Um único registro
+  recusado bloqueava todos os seguintes; uma linha que o gateway local não conseguia converter
+  repetia a cada 60 s para sempre.
+- **Decisão:** **400 e 422** significam "a API recusou ESTE registro". O firmware o tenta **3 vezes**
+  (espera de 2 s e 4 s). Se persistir, ele vira **suspeito** e sai da seleção: o próximo registro é
+  enviado. Se esse recebe **2xx**, a API está saudável e o suspeito entra em **quarentena** (o cursor
+  passa por ele; a linha fica no arquivo até a compactação; contador `quarentenados` no comando `i`).
+  Se outros registros também são recusados e já há **3 suspeitos**, é **falha sistêmica**: os
+  suspeitos voltam para a fila e vale a espera de 5 min. **Nada é descartado.** Os demais códigos
+  seguem o caminho de antes (401, 403, 404, 405, 413, 415: sistêmicos, 5 min; 408 e 5xx e rede:
+  backoff curto; 429: `Retry-After`). Linha local inválida segue a mesma regra.
+- **Limites aceitos:** mais de 3 registros ruins consecutivos (sem nenhum bom entre eles) viram falha
+  sistêmica; a quarentena fica só em RAM (um reinício tenta o registro ruim 3 vezes de novo); uma
+  linha **sem** `bootId`/`seq` no meio do arquivo (corrupção de flash) não é tratada.
+- **Alternativas descartadas:** manter tudo como estava (um registro ruim bloqueia a fila); pular o
+  registro depois de N tentativas sem esperar a prova do próximo (descartaria dados bons se a API
+  falhasse de forma sistêmica); gravar o rejeitado num arquivo separado (mais código e mais flash).
+- **Fonte:** `esp32/src/modulos/drenagem.cpp` (`classificarFalhaDoRegistro`, `concluirRodada`);
+  `esp32/test/host/test_quarentena.cpp`; `docs/contrato-telemetria.md` §1.7.
+- **Status:** **Em vigor** (decidido em 28/11/2026; a comunicar ao grupo).
+
+### A.5 Limites de entrada da API e ids (SCRUM-46)
+- `idJardim` e `idSensor` têm no máximo **64 caracteres**; `nivelAgua` vai de **0 a 255,0 cm** (o
+  mesmo teto do codec do firmware, que recusa valores maiores).
+- O formato `J01`/`S01` **não** é validado: o firmware ainda envia `sensor-01..04`, e a API recusaria
+  o firmware inteiro (cairia na falha sistêmica). A **migração dos ids do firmware fica fora desta
+  entrega** (decisão fechada, não adiada). `sensor-04` e `jardim-centro-01` continuam aceitos.
+- **Fonte:** `LeituraRequest.java`; `LeituraEntradasInvalidasTests`.
+- **Status:** **Em vigor.**
+
+### A.6 O que a API aceita sem endurecer (decisões fechadas, não aplicadas)
+- **`bateria` decimal** (ex.: 97.5) é truncada para inteiro pelo Jackson, sem erro. O firmware só
+  envia inteiros; endurecer exigiria configuração global do Jackson, e os testes usam um
+  `application.properties` próprio que substitui o principal.
+- **`origem`** (`simulacao` ou `campo`) é aceito e ignorado: não é guardado.
+- **Idempotência por `timestamp` (1 s)** continua valendo para origens sem `bootId`/`seq` (só o
+  simulador): dois eventos do mesmo sensor no mesmo segundo viram um só.
+- **Status:** **Em vigor** (decidido em 28/11/2026; a comunicar ao grupo).
+
+### A.7 Erros da API no formato padrão (SCRUM-46)
+- 415, 405, parâmetro de consulta inválido (400) e falha inesperada (500) saem no mesmo formato dos
+  outros erros (`status`, `erro`, `mensagem`, `campos`, `momento`). O 500 não vaza a mensagem interna.
+  As exceções do próprio Spring MVC (ex.: 404 de rota) são repassadas para não virarem 500.
+- **Fonte:** `TratadorDeErros.java`; `LeituraEntradasInvalidasTests`; `ErrosInesperadosTests`.
+- **Status:** **Em vigor.**
+
+### A.8 Fila de RAM, timeout e compactação do firmware (SCRUM-46)
+- A fila de RAM entre a amostragem e o `loop()` passou de 32 para **64** eventos. O `loop()` fica preso
+  no POST; se a fila enche, o registro novo é descartado e contado em `descartados`.
+- Timeout do POST: **10 s** para `http://` (Private Gateway local) e **30 s** para `https://`.
+- A compactação só troca o arquivo depois de copiar **todos** os bytes; com a flash cheia, a fila
+  original **continua íntegra**. O registro novo só é descartado se a compactação falhar. Um arquivo
+  que só tem uma linha parcial (queda de energia na primeira gravação) é removido.
+- `SIMULATION` está **sempre** definida (`config.h`): o ramo de rádio (`#else` de `drenagem.cpp`) nunca é
+  compilado. A apresentação roda no Wokwi/simulador; **não há hardware físico**.
+- **Fonte:** `config.h`, `rede.cpp`, `armazenamento.cpp`, `main_alt.cpp`; `test_compactacao.cpp`
+  (casos 14 e 15).
+- **Status:** **Em vigor.** Fila de 64 e timeout de 10 s ainda **não** foram observados no Wokwi
+  (roteiro R3 em `docs/validacao-falhas-recuperacao.md`).
+
 ---
 
 ## Histórico deste documento
@@ -263,3 +329,4 @@ nem alerta oficial; o padrão nunca é contínuo, para ser distinto de qualquer 
 |---|---|
 | 26/11/2026 | Reconstrução a partir do repositório (código, testes e docs) porque o original nunca foi versionado. Pendente de revisão do grupo e de comparação com o original, se ele existir. |
 | 27/11/2026 | F1, F2 e F3 marcados como resolvidos; `horaSincronizada` passa a ser persistido e usado na ordenação; PR #33 (`incluirBoot`) mergeado na `develop`. |
+| 28/11/2026 | SCRUM-46 (IN-02): pendências fechadas mantendo os valores atuais; Anexo A.4 a A.8 (quarentena de registro rejeitado, limites de entrada, o que não foi endurecido, erros no formato padrão, fila/timeout/compactação). A comunicar ao grupo. |

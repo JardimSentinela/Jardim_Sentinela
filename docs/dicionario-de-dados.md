@@ -34,10 +34,10 @@
 
 | Conceito          | Requisição         | Alias aceito na requisição | API (resposta/banco)   | Tipo            | Obrig. | Regra                      |
 | ----------------- | ------------------ | -------------------------- | ---------------------- | --------------- | ------ | -------------------------- |
-| Jardim            | `idJardim`         | `jardimId`                 | `jardimId`             | string          | sim    | não vazio                  |
-| Sensor            | `idSensor`         | `sensorId`                 | `sensorId`             | string          | sim    | não vazio                  |
-| Nível de água     | `nivelAgua`        | `nivelCm`                  | `nivelCm`              | decimal (cm)    | sim    | ≥ 0                        |
-| Bateria           | `bateria`          | —                          | `bateria`              | inteiro (%)     | sim    | 0 a 100                    |
+| Jardim            | `idJardim`         | `jardimId`                 | `jardimId`             | string          | sim    | não vazio, até 64 caracteres |
+| Sensor            | `idSensor`         | `sensorId`                 | `sensorId`             | string          | sim    | não vazio, até 64 caracteres |
+| Nível de água     | `nivelAgua`        | `nivelCm`                  | `nivelCm`              | decimal (cm)    | sim    | 0 a 255,0                  |
+| Bateria           | `bateria`          | —                          | `bateria`              | inteiro (%)     | sim    | 0 a 100 (decimal é truncado, sem erro; o firmware só envia inteiro) |
 | Hora da medição   | `timestamp`        | —                          | `timestampDispositivo` | ISO-8601 UTC    | não    | data válida; `null` se ausente |
 | Estado físico     | `estado`           | —                          | `estado`               | string (enum)   | não    | `NORMAL`, `ENCHENDO`, `TRANSBORDANDO` ou `ALAGADO`; guardado como veio, a API não reclassifica |
 | Tendência do dispositivo | `tendenciaDispositivo` | —              | `tendenciaDispositivo` | string (enum)   | não    | `SUBINDO`, `ESTAVEL`, `DESCENDO`, `INSUFICIENTE`, `INDETERMINADO` ou `DESATUALIZADO`; só auditoria, nunca recalculada |
@@ -115,10 +115,11 @@ da tendência é a mesma "leitura mais recente" desta seção:
 
 ## 4. Campos do firmware que a API ignora
 
-`deltaTMs`, `horaSincronizada`, `lat`, `lon`. São aceitos e descartados.
+`deltaTMs`, `lat`, `lon` e `origem`. São aceitos e descartados.
 `tipo` (`evento`, `snapshot`, `boot`), `bootId` e `seq` passaram a ser validados e guardados
-[SCRUM-28][SW-14]: `boot` fica fora da tendência e do estado; `bootId`+`seq` identificam a leitura. Definição completa em
-`docs/contrato-telemetria.md`, seção 2.
+[SCRUM-28][SW-14]: `boot` fica fora da tendência e do estado; `bootId`+`seq` identificam a leitura.
+`horaSincronizada` também é guardado [F1]: `false` faz a ordenação usar `recebidoEm`. Definição
+completa em `docs/contrato-telemetria.md`, seção 2.
 
 ## 5. Erros
 
@@ -128,6 +129,13 @@ da tendência é a mesma "leitura mais recente" desta seção:
 | `CORPO_ILEGIVEL`   | 400  | JSON inválido ou tipo errado                   |
 | `JARDIM_NAO_ENCONTRADO` | 404 | jardim sem nenhuma leitura (`GET /api/jardins/{id}`, `/leituras` e `/tendencia`) |
 | (corpo vazio)      | 404  | leitura inexistente (`GET /api/leituras/{id}`) |
+| `PARAMETRO_INVALIDO` | 400 | parâmetro de consulta com tipo errado (ex.: `limite=abc`) [SCRUM-46] |
+| `METODO_NAO_SUPORTADO` | 405 | método não permitido no endereço [SCRUM-46] |
+| `MEDIA_TYPE_NAO_SUPORTADO` | 415 | corpo que não é `application/json` [SCRUM-46] |
+| `ERRO_INTERNO`     | 500  | falha inesperada (ex.: banco indisponível), sem detalhe interno [SCRUM-46] |
+
+O firmware trata 400 e 422 como recusa de **um** registro (quarentena) e os demais 4xx como falha
+sistêmica; ver `docs/contrato-telemetria.md`, seção 1.7.
 
 Status de criação: **201** na primeira gravação; **200** no reenvio do mesmo
 `idJardim` + `idSensor` + `timestamp` (idempotência). Quando a requisição traz `bootId` e `seq`, a

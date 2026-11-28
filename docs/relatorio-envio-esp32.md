@@ -396,6 +396,10 @@ TODOS OS CASOS OK
   tentativas a cada 5 min (o `'e'` do INC 6B permite exercitar isso). É
   conservador (não perde), mas não drena o restante; se o contrato do receptor
   definir descarte, isso entra em incremento próprio.
+  **[Atualizado em 28/11/2026, SCRUM-46]** Isso valia até o INC 8. Hoje **400 e 422** (um registro
+  recusado) seguem a quarentena: 3 tentativas curtas e, quando outro registro recebe 2xx, o registro
+  ruim é pulado (`docs/contrato-telemetria.md` §1.7). Os demais 4xx continuam parando a fila por
+  5 min; o 408 passou a ter backoff curto.
 - Sem jitter: vários dispositivos com a mesma falha tendem a sincronizar as
   tentativas. Com um jardim isso não é problema; jitter pode ser adicionado
   depois sem mudar a interface.
@@ -933,7 +937,10 @@ O host passou; falta a observação no hardware/Wokwi.
 
 - **6 POSTs síncronos** continuam bloqueando o loop (até ~48 s com timeout de
   8 s). O `delay()` não existe, mas a latência HTTP é real; uma task de envio
-  resolveria.
+  resolveria. **[Atualizado em 28/11/2026, SCRUM-46]** O build atual **não** usa 8 s: o timeout
+  é de 10 s para `http://` e 30 s para `https://` (`config.h`; o ramo de 8 s nunca é compilado
+  porque `SIMULATION` está sempre definida). O primeiro erro interrompe o lote, então o bloqueio
+  típico é de um POST. A fila de RAM passou de 32 para 64 eventos.
 - **Âncora uma vez por drenagem**: snapshots novos que chegam durante uma
   drenagem longa não são âncora; entram no backfill e podem ser dizimados. Se a
   âncora falhar, ela é tentada de novo na próxima rodada.

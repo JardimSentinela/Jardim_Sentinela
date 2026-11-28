@@ -1,5 +1,11 @@
 # Validação — Wokwi e simulador no mesmo endpoint (SW-09)
 
+> **Documento histórico (14/11/2026, firmware antigo).** [SCRUM-46] Alguns números e
+> comportamentos abaixo descrevem aquela data e **mudaram**: hoje a API tem 231 testes (aqui,
+> 19), o firmware tem 16 grupos de teste de host (aqui, 8), o CORS é uma **lista fechada**
+> (aqui, `*`; ver `docs/decisoes-tecnicas.md` §6.6) e o timeout do POST é de 10 s para
+> `http://` (aqui, 30 s). Para o estado atual, veja `docs/validacao-falhas-recuperacao.md`.
+>
 > **Status:** validação real concluída em **2026-11-14**.
 > **Branch:** `feat/API-simulador-intercalável`.
 > **Card:** [SW-09] Wokwi e simulador intercambiáveis.

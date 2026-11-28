@@ -74,7 +74,7 @@ dist/assets/index-u4_ZSB9u.js   677,19 kB │ gzip: 195,95 kB
 
 1. **Corrigido — texto fixo no StatusCard:** o selo e a linha de subtítulo exibiam sempre "Estado de alerta" / "Estado de alerta — …", inclusive quando o estado era **Normal** (J04). Ajustado durante esta etapa em `src/components/StatusCard.tsx` para derivar o rótulo de `nivel` ("Estado normal" / "Monitoramento regular"); revalidado ao vivo no portal com J04 e novo `lint`/`build` verdes.
 2. **Informativo — bundle:** chunk principal de 677 kB por causa do `recharts`. Recomenda-se `manualChunks`/lazy-load dos gráficos para reduzir o TTI.
-3. **Informativo — indicador de conexão:** como a API Java não está em execução neste ambiente, o badge mostra "Dados Mockados / Demonstração", comportamento esperado e implementado.
+3. **Informativo — indicador de conexão:** como a API Java não está em execução neste ambiente, o badge mostra "Dados Mockados / Demonstração", comportamento esperado e implementado. **[Atualizado em 28/11/2026, SCRUM-46]** Isso era verdade em 18/11 e **mudou**: o dashboard não usa mais dados mockados para jardins e histórico (só o painel COP) e o indicador mostra "Conectado à API Java", "Verificando conexão…" ou "API indisponível" (`src/App.tsx`).
 4. **Acessibilidade:** papéis `tab`/`listbox`/`option`/`progressbar` e rótulos ARIA presentes e coerentes; navegação por teclado na busca (Enter/Escape) funcionando.
 
 ## 6. Conclusão

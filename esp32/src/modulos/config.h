@@ -4,9 +4,11 @@
 #include <Arduino.h>
 #include <time.h>
 
-// Compile com -DSIMULATION no Wokwi (build_flags no platformio.ini) para
-// injetar ruido nas leituras e encurtar o periodo do snapshot. O guard evita
-// o warning quando a flag tambem vem do compilador.
+// SIMULATION injeta ruido nas leituras, encurta o periodo do snapshot e liga o
+// gateway local (envio por HTTP/HTTPS). [SCRUM-46] Ela esta SEMPRE definida: se o
+// build_flags (-DSIMULATION, platformio.ini) nao a trouxer, este #define a liga. Logo o
+// ramo #else de drenagem.cpp (radio/hardware) nunca e compilado: o projeto roda no
+// Wokwi/simulador (decisao de 28/11: a apresentacao nao usa hardware fisico).
 #ifndef SIMULATION
 #define SIMULATION
 #endif
