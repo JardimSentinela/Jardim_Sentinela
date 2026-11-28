@@ -114,6 +114,7 @@ TESTS = [
     ("url", "test_url.cpp", ["url"]),
     ("backoff", "test_backoff.cpp", ["backoff"]),
     ("quarentena", "test_quarentena.cpp", ["drenagem", "backoff", "quarentena"]),
+    ("payloads_api", "test_payloads_api.cpp", ["iso", "anexar", "linha", "gateway"]),
     ("sonda", "test_sonda.cpp", []),
     ("estado_fisico", "test_estado_fisico.cpp", []),
     ("tendencia_local", "test_tendencia_local.cpp", []),
