@@ -270,6 +270,9 @@ void limparFila() {
   LittleFS.remove(ARQ_TMP);
   descartados = 0;
   g_envio.perdidos = 0;  // comeca uma contabilidade nova junto com o arquivo
+  g_envio.quarentenados = 0;
+  g_suspeitosN = 0;      // suspeitos e contagem de recusas apontavam para linhas apagadas
+  g_rejTentativas = 0;
   zerarLatencia();       // o teste de 20 min comeca com p50/p95 limpos
   arquivoPodeTerLinhaParcial = false;
 

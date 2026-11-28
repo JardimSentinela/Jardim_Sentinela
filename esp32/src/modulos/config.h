@@ -80,6 +80,21 @@ constexpr uint32_t HTTP_TIMEOUT_MS     = 30000;  // conexao + resposta do POST
 constexpr uint32_t HTTP_TIMEOUT_MS     = 8000;   // conexao + resposta do POST
 #endif
 constexpr uint32_t NTP_TIMEOUT_MS      = 10000;  // espera maxima pelo NTP
+// [SCRUM-46] Gateway local (http://, Private Gateway do Wokwi): responde em
+// milissegundos, entao 10 s bastam. O loop() fica bloqueado no POST ate este
+// limite quando a API cai com a conexao pendurada; 30 s (HTTPS) eram demais.
+constexpr uint32_t HTTP_TIMEOUT_LOCAL_MS = 10000;
+
+// [SCRUM-46] Quarentena de registro rejeitado pela API (400/422) ou invalido
+// localmente. Ver drenagem.cpp. TENTATIVAS: recusas seguidas do MESMO registro
+// antes de ele virar suspeito. MAX_SUSPEITOS: quantos suspeitos podem esperar a
+// prova (um 2xx em outro registro); com mais que isso, a falha e sistemica.
+constexpr uint8_t  TENTATIVAS_ANTES_DA_QUARENTENA = 3;
+constexpr uint8_t  MAX_SUSPEITOS                  = 3;
+
+// [SCRUM-46] Fila de RAM entre a amostragem e o loop() (eventos). O loop() fica
+// bloqueado no POST; se a fila enche, o registro novo e descartado (descartados++).
+constexpr size_t   FILA_EVENTOS_TAMANHO = 64;
 
 // URL do comando 'u' (INC 8C): dominio .invalid (RFC 2606) nao resolve, para
 // exercitar DNS/transporte de verdade sem tocar na URL real de secrets.h.

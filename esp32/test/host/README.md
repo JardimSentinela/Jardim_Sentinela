@@ -21,7 +21,8 @@ Requisitos: `g++` com C++17 e Python 3.9+. O runner gera os trechos em
 | Arquivo | Cobertura |
 |---|---|
 | `test_codec.cpp` | Round-trip do codec v2 (nível em décimos de cm, faixa validada) para evento, snapshot e boot, gap de `seq`, timestamp absoluto, coordenadas e quadros inválidos. |
-| `test_compactacao.cpp` | Compactação forçada e normal (64 KB), cursor, `perdidosNaoConfirmados`, `'x'` (linha truncada), `'f'`, arquivo com 2 linhas e limite de 3/4. |
+| `test_compactacao.cpp` | Compactação forçada e normal (64 KB), cursor, `perdidosNaoConfirmados`, `'x'` (linha truncada), `'f'`, arquivo com 2 linhas e limite de 3/4. [SCRUM-46] Disco cheio no temporário (a fila original continua íntegra) e arquivo só com linha parcial. |
+| `test_quarentena.cpp` | [SCRUM-46] Registro recusado pela API (400/422) ou inválido localmente: 3 tentativas curtas, suspeito, quarentena quando outro registro recebe 2xx, falha sistêmica (a API recusa tudo: nada é descartado), rede fora durante a suspeita, dois ruins vizinhos, limite de 3 suspeitos, os demais códigos seguem o backoff de antes. Usa a seleção, o cursor e o fechamento de rodada reais contra um servidor simulado. |
 | `test_latencia.cpp` | p50/p95 por posto mais próximo, anel de 128, filtros `horaSincronizada`/boot corrente, relógio inválido e timestamp futuro. |
 | `test_drenagem_20min.cpp` | Seca de 20 min (241 registros) com a política real do 7B: âncora, boot, eventos, backfill dizimado, contabilidade e cursor. Também simula falha total no primeiro lote (500/timeout) e confirma que o mesmo conjunto é retentado sem perda; por fim, perde o cursor após drenar e mostra 25 duplicatas identificáveis por `(bootId, seq)`. |
 | `test_url.cpp` | Comando `'u'`: alternância da URL inválida e reset do backoff. |

@@ -63,6 +63,8 @@ GROUPS = {
         "indiceResolvido",
         "removerResolvido",
         "marcarResolvido",
+        "ehSuspeito",
+        "ignorarNaSelecao",
         "pularAteCursor",
         "abrirAposCursor",
         "tipoDaLinha",
@@ -89,6 +91,18 @@ GROUPS = {
     "rejeicao": ["contarRejeicaoQuadro"],
     "url": ["alternarUrlInvalida"],
     "backoff": ["backoffMs", "backoff429Ms", "agendarNovaTentativa"],
+    # [SCRUM-46] Quarentena de registro rejeitado (drenagem.cpp).
+    "quarentena": [
+        "rejeicaoDeRegistro",
+        "limparRejeicao",
+        "contarRejeicao",
+        "classificarFalhaDoRegistro",
+        "concluirQuarentena",
+        "agendarTentativaDoRegistro",
+        "tratarFalha",
+        "falharPrimeiraLinha",
+        "concluirRodada",
+    ],
 }
 
 TESTS = [
@@ -99,6 +113,7 @@ TESTS = [
     ("drenagem_20min", "test_drenagem_20min.cpp", ["drenagem"]),
     ("url", "test_url.cpp", ["url"]),
     ("backoff", "test_backoff.cpp", ["backoff"]),
+    ("quarentena", "test_quarentena.cpp", ["drenagem", "backoff", "quarentena"]),
     ("sonda", "test_sonda.cpp", []),
     ("estado_fisico", "test_estado_fisico.cpp", []),
     ("tendencia_local", "test_tendencia_local.cpp", []),

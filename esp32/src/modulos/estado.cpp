@@ -4,7 +4,7 @@ QueueHandle_t filaEventos = nullptr;
 std::atomic<uint32_t> descartados{0};
 std::atomic<uint8_t> g_estadoTotem{0xFF};
 std::atomic<uint8_t> g_tendenciaTotem{0xFF};
-ContadoresEnvio g_envio = {0, 0, 0, 0, 0, 0};
+ContadoresEnvio g_envio = {0, 0, 0, 0, 0, 0, 0};
 
 EstadoWifi g_wifi = WIFI_OCIOSO;
 uint32_t    g_wifiMarcMs = 0;
@@ -25,6 +25,13 @@ uint32_t g_reancoragens = 0;
 
 ChaveResolvida g_resolvidos[32];
 uint8_t  g_resolvidosN = 0;
+
+Suspeito g_suspeitos[MAX_SUSPEITOS];
+uint8_t  g_suspeitosN = 0;
+char     g_rejBoot[9] = {0};
+uint32_t g_rejSeq = 0;
+uint8_t  g_rejTentativas = 0;
+
 bool     g_ancoraEnviada = false;
 bool     g_ancoraSelecionada = false;
 

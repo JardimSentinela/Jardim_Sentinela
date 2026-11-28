@@ -83,9 +83,12 @@ int postarLinha(const char* linha) {
     clienteSeguro.setInsecure();
   }
 
+  // [SCRUM-46] Gateway local (http://) responde rapido: limite menor reduz o tempo
+  // em que o loop() fica preso quando a API cai com a conexao pendurada.
+  const uint32_t timeoutMs = seguro ? HTTP_TIMEOUT_MS : HTTP_TIMEOUT_LOCAL_MS;
   HTTPClient http;
-  http.setConnectTimeout(HTTP_TIMEOUT_MS);
-  http.setTimeout(HTTP_TIMEOUT_MS);
+  http.setConnectTimeout(timeoutMs);
+  http.setTimeout(timeoutMs);
   bool iniciou = seguro ? http.begin(clienteSeguro, destino)
                         : http.begin(clienteSimples, destino);
   if (!iniciou) {
