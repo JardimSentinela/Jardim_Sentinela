@@ -1,0 +1,10 @@
+Demonstração final — 2026-11-30T17:58:19Z
+Modo de telemetria: simulador
+Leituras do firmware/Wokwi: total=0 recentes=0 (janela 90s)
+API: http://localhost:8080
+Dashboard: http://localhost:5173
+Banco: H2 em memória (descartável)
+SHA: 4f77f8b
+Arquivos modificados/novos no working tree: 14
+Verificação: exit 0
+Logs: /tmp/jardim-demo-final-2026-11-30/api-20261130T175740Z.log | /tmp/jardim-demo-final-2026-11-30/dashboard-20261130T175740Z.log | /tmp/jardim-demo-final-2026-11-30/simulador-20261130T175740Z.log | /tmp/jardim-demo-final-2026-11-30/verificacao-20261130T175740Z.log

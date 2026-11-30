@@ -1,0 +1,10 @@
+{
+    "jardimId": "J02",
+    "sensorId": "S02",
+    "nivelCm": 29.9,
+    "bateria": 96,
+    "ultimaLeituraEm": "2026-11-30T18:02:28Z",
+    "totalLeituras": 21,
+    "estado": null,
+    "tendencia": "DESATUALIZADO"
+}

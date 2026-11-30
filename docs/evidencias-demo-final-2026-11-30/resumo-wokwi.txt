@@ -1,0 +1,9 @@
+Demonstração final — 2026-11-30T17:55:38Z
+Modo de telemetria: wokwi
+Leituras do firmware/Wokwi: total=1 recentes=0 (janela 90s)
+API: http://localhost:8080
+Dashboard: http://localhost:5173
+Banco: H2 em memória (descartável)
+SHA: 4f77f8b
+Verificação: exit 0
+Logs: /tmp/jardim-demo-wokwi-real/api-20261130T175419Z.log | /tmp/jardim-demo-wokwi-real/dashboard-20261130T175419Z.log | /tmp/jardim-demo-wokwi-real/simulador-20261130T175419Z.log | /tmp/jardim-demo-wokwi-real/verificacao-20261130T175419Z.log

@@ -1,0 +1,13 @@
+{
+    "jardimId": "J02",
+    "tendencia": "SUBINDO",
+    "leiturasValidas": 5,
+    "leiturasDescartadas": 0,
+    "janelaLeituras": 5,
+    "toleranciaCm": 1.5,
+    "idadeMaximaSegundos": 15,
+    "confiabilidadeCronologia": "NAO_VALIDADA",
+    "semTimestampDispositivoNaJanela": false,
+    "multiplosSensorId": false,
+    "ultimaRecepcaoEm": "2026-11-30T18:03:02.830625Z"
+}

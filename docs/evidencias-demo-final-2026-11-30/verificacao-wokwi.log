@@ -1,0 +1,20 @@
+== Demonstração final: verificação ==
+API:       http://localhost:8080
+Dashboard: http://localhost:5173
+
+PASSOU  API responde GET /teste = 200
+PASSOU  dashboard responde GET / = 200
+PASSOU  HTML do dashboard contém 'Jardim Sentinela'
+PASSOU  CORS libera a origem http://localhost:5173
+PASSOU  J01 em GET /api/jardins (nivelCm=0.0, totalLeituras=7, ultimaLeituraEm=2026-11-30T17:55:34.969004Z)
+PASSOU  J02 em GET /api/jardins (nivelCm=29.9, totalLeituras=21, ultimaLeituraEm=2026-11-30T17:56:29Z)
+PASSOU  J03 em GET /api/jardins (nivelCm=50.0, totalLeituras=11, ultimaLeituraEm=2026-11-30T17:56:00Z)
+PASSOU  J04 em GET /api/jardins (nivelCm=30.3, totalLeituras=11, ultimaLeituraEm=2026-11-30T17:56:01Z)
+PASSOU  GET /api/jardins/J01 (nivelCm=0.0, tendencia=DESCENDO, ultimaLeituraEm=2026-11-30T17:55:34.969004Z)
+PASSOU  GET /api/jardins/J02 (nivelCm=29.9, tendencia=SUBINDO, ultimaLeituraEm=2026-11-30T17:56:29Z)
+PASSOU  histórico do J02 tem 20 leitura(s) e nenhuma em 0 cm (sem boot)
+PASSOU  tendência do J02 calculada com 5 leituras válidas (tendencia=SUBINDO)
+PASSOU  tendência do J02 é SUBINDO no cenário de chuva
+PASSOU  telemetria do firmware/Wokwi encontrada (7 registro(s) com sensorId jardim/sensor-*)
+
+Resumo: 14 passou, 0 falhou, 0 aviso(s).
