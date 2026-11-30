@@ -106,15 +106,29 @@ public class Leitura {
     public Integer getBateria() { return bateria; }
     public Instant getRecebidoEm() { return recebidoEm; }
     public Instant getTimestampDispositivo() { return timestampDispositivo; }
+
+    /**
+     * [F1] Chave cronológica usada pelo histórico, pelo estado atual e pela tendência:
+     * quando o relógio do dispositivo não estava sincronizado, vale o instante de recepção;
+     * caso contrário, o timestamp do dispositivo (ou o de recepção, se ele faltar).
+     *
+     * Fica fora do JSON de saída: é uma regra interna, não um campo do contrato.
+     */
+    public Instant chaveCronologica() {
+        return Boolean.FALSE.equals(horaSincronizada)
+                ? recebidoEm
+                : (timestampDispositivo != null ? timestampDispositivo : recebidoEm);
+    }
     public String getEstado() { return estado; }
     public String getTendenciaDispositivo() { return tendenciaDispositivo; }
     public String getVersaoRegra() { return versaoRegra; }
 
-    // tipo, bootId, seq e horaSincronizada são de uso interno: ficam fora das respostas JSON
-    // para o contrato de saída da API não mudar.
+    // tipo, bootId e seq são de uso interno: ficam fora das respostas JSON para o
+    // contrato de saída não mudar. horaSincronizada é exposta porque o dashboard
+    // precisa dela para escolher a mesma chave cronológica usada pela API (F1).
     @JsonIgnore public String getTipo() { return tipo; }
     @JsonIgnore public String getBootId() { return bootId; }
     @JsonIgnore public Long getSeq() { return seq; }
-    @JsonIgnore public Boolean getHoraSincronizada() { return horaSincronizada; }
+    public Boolean getHoraSincronizada() { return horaSincronizada; }
     public void setHoraSincronizada(Boolean horaSincronizada) { this.horaSincronizada = horaSincronizada; }
 }

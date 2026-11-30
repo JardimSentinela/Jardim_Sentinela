@@ -65,6 +65,24 @@ class DivergenciasF1F2Tests {
     }
 
     @Test
+    void f1UltimaLeituraEmUsaRecebidoEmQuandoHoraNaoSincronizada() throws Exception {
+        // Mesma regra da ordenação (F1): a hora estimada do dispositivo não pode
+        // aparecer como "última atualização" no dashboard.
+        Leitura posReinicio = new Leitura("J01", "jardim", 30.0, 100,
+                T0.plusSeconds(30), T0.plusSeconds(5), "ENCHENDO", null, null, "snapshot", "BBBB0003", 1L);
+        posReinicio.setHoraSincronizada(false);
+        repository.save(posReinicio);
+
+        mvc.perform(get("/api/jardins/J01"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ultimaLeituraEm").value("2026-10-15T00:00:30Z"));
+
+        mvc.perform(get("/api/jardins"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].ultimaLeituraEm").value("2026-10-15T00:00:30Z"));
+    }
+
+    @Test
     void f2BootNaoSobrepoeLeituraRealComoAtual() throws Exception {
         repository.save(new Leitura("J01", "jardim", 25.0, 100,
                 T0.plusSeconds(10), T0.plusSeconds(10), "ENCHENDO", null, null, "snapshot", "FFFF0001", 1L));

@@ -33,9 +33,11 @@ e `docs/decisoes-tecnicas.md` §6.6).
 
 Histórico e estado atual ordenam pela chave `COALESCE(timestampDispositivo,
 recebidoEm)`, da mais recente para a mais antiga, com desempate por `id`
-decrescente. Assim, leituras retransmitidas pela fila do dispositivo ficam na
-ordem em que o evento aconteceu, não na ordem em que chegaram. Por isso
-`ultimaLeituraEm` é a data (pela mesma chave) da leitura mais recente.
+decrescente. Quando `horaSincronizada = false`, a chave é o `recebidoEm` (a hora
+estimada do dispositivo não é confiável, F1). Assim, leituras retransmitidas
+pela fila do dispositivo ficam na ordem em que o evento aconteceu, não na ordem
+em que chegaram. Por isso `ultimaLeituraEm` é a data (pela mesma chave) da
+leitura mais recente, inclusive quando o dispositivo não estava sincronizado.
 
 ## Endpoints
 
@@ -125,12 +127,15 @@ curl "http://localhost:8080/api/jardins/J01/leituras?limite=5&incluirBoot=false"
 [
   { "id": 1, "jardimId": "J01", "sensorId": "S01", "nivelCm": 24.0, "bateria": 100,
     "recebidoEm": "2026-11-19T05:34:46.338720Z", "timestampDispositivo": "2026-11-19T10:00:00Z",
+    "horaSincronizada": true,
     "estado": "ENCHENDO", "tendenciaDispositivo": "SUBINDO", "versaoRegra": "v1-provisoria-2026-11" }
 ]
 ```
 
 `timestampDispositivo` vem `null` quando a origem não manda `timestamp`
-(hoje, o simulador); nesse caso a ordenação usa `recebidoEm`. `estado`, `tendenciaDispositivo` e `versaoRegra` vêm `null` em registros sem classificação. Jardim sem nenhuma leitura → **404** com o mesmo corpo
+(hoje, o simulador); nesse caso a ordenação usa `recebidoEm`. `horaSincronizada`
+vem `false` quando o relógio do dispositivo não estava sincronizado (NTP); nesse
+caso a ordenação e a exibição usam `recebidoEm`. `estado`, `tendenciaDispositivo` e `versaoRegra` vêm `null` em registros sem classificação. Jardim sem nenhuma leitura → **404** com o mesmo corpo
 `JARDIM_NAO_ENCONTRADO` do endpoint acima; array vazio não é o mesmo caso.
 
 ### `GET /api/jardins/{id}/tendencia` — o nível está subindo, estável ou descendo?

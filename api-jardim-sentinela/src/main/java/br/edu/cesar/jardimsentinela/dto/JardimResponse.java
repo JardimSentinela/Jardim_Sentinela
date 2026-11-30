@@ -24,7 +24,7 @@ public record JardimResponse(
                 ultima.getSensorId(),
                 ultima.getNivelCm(),
                 ultima.getBateria(),
-                ultima.getTimestampDispositivo() != null ? ultima.getTimestampDispositivo() : ultima.getRecebidoEm(),
+                ultima.chaveCronologica(),
                 totalLeituras,
                 estado,
                 tendencia);

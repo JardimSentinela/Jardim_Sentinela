@@ -49,7 +49,9 @@ Um objeto JSON por leitura. Firmware e simulador enviam o **mesmo payload** ao
 
 - Campos opcionais [SCRUM-28][SW-14]: `tipo` (`evento`|`snapshot`|`boot`), `bootId`
   (8 hex), `seq` (inteiro >= 0, até 4294967295) e `horaSincronizada` (booleano, [F1]).
-  São validados quando presentes e guardados (não aparecem nas respostas).
+  São validados quando presentes e guardados. `horaSincronizada` aparece na resposta
+  (ver 1.3) para o dashboard usar a mesma chave cronológica; `tipo`, `bootId` e `seq`
+  continuam internos.
   `tipo: "boot"` não entra na tendência nem no estado. `bootId`+`seq` identificam a
   leitura (idempotência); sem eles vale `jardimId + sensorId + timestamp`, como antes.
   Registros sem esses campos (simulador, antigos) continuam aceitos e elegíveis.
@@ -84,6 +86,7 @@ A resposta **não usa os nomes da requisição**: usa os nomes internos da API.
 | `bateria`              | number          | 0-100                                                                  |
 | `recebidoEm`           | string ISO-8601 | Instante em que a **API** recebeu. Sempre preenchido pelo servidor     |
 | `timestampDispositivo` | string ISO-8601 | O `timestamp` enviado pelo **dispositivo**; `null` se não enviado      |
+| `horaSincronizada`     | boolean \| null | `false` quando o relógio do dispositivo não estava sincronizado; nesse caso a ordenação e a exibição usam `recebidoEm` (F1). `null` em registros antigos/simulador |
 
 > Na requisição o campo chama-se `timestamp`; na resposta, `timestampDispositivo`.
 > É **o mesmo dado**, com nomes diferentes por direção (decisão 2026-11-14).

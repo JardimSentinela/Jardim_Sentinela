@@ -20,14 +20,11 @@ public record JardimResumoResponse(
 
     /** {@code estado}: último estado válido do jardim (ver JardimService#listarJardins). */
     public static JardimResumoResponse de(Leitura ultima, long totalLeituras, String estado) {
-        Instant chave = ultima.getTimestampDispositivo() != null
-                ? ultima.getTimestampDispositivo()
-                : ultima.getRecebidoEm();
         return new JardimResumoResponse(
                 ultima.getJardimId(),
                 ultima.getNivelCm(),
                 estado,
-                chave,
+                ultima.chaveCronologica(),
                 totalLeituras);
     }
 }
