@@ -64,6 +64,20 @@ Dashboard / análise de dados
 
 A candidata de homologação é a **`v0.1.0-rc.20261127`** (27/11/2026). O que entra nela, o que ficou de fora e as limitações conhecidas estão em [`docs/congelamento-2026-11-27.md`](docs/congelamento-2026-11-27.md).
 
+## Demonstração final
+
+Um comando sobe a API com banco descartável, o dashboard e a telemetria (Wokwi se houver
+leitura recente; senão o simulador), e prova o caminho completo
+**telemetria → API → processamento → banco → dashboard**:
+
+```bash
+bash scripts/demo-final.sh
+```
+
+O roteiro, os modos (`auto`, `wokwi`, `simulador`) e a solução de problemas estão em
+[`docs/roteiro-demonstracao-final.md`](docs/roteiro-demonstracao-final.md). A execução de
+30/11/2026 está em [`docs/evidencias-demo-final-2026-11-30.md`](docs/evidencias-demo-final-2026-11-30.md).
+
 ## Testes e integração contínua
 
 O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda em todo `push` e `pull request` para `main` e `develop`, e também manualmente na aba **Actions**. Os mesmos comandos, no computador, estão na seção [7 do guia de contribuição](CONTRIBUTING.md#7-como-reproduzir-o-ci-localmente).
