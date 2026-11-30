@@ -45,6 +45,11 @@ export interface Leitura {
   bateria: number
   recebidoEm: string
   timestampDispositivo: string | null
+  /**
+   * `false` quando o relógio do dispositivo não estava sincronizado: a API
+   * ordena pelo `recebidoEm`, e o gráfico deve exibir a mesma chave.
+   */
+  horaSincronizada?: boolean | null
   estado?: string | null
   tendenciaDispositivo?: string | null
   versaoRegra?: string | null

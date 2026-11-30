@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import HistoricoChart from './HistoricoChart'
-import { calcularDominioEixoY } from './historicoChartUtils'
+import { calcularDominioEixoY, dataHoraDaLeitura } from './historicoChartUtils'
 import type { Leitura } from '../types/jardim'
 
 const LEITURAS_EXEMPLO: Leitura[] = [
@@ -237,6 +237,31 @@ describe('HistoricoChart', () => {
     expect(calcularDominioEixoY(50.2)).toBe(51)
     expect(calcularDominioEixoY(63)).toBe(63)
     expect(calcularDominioEixoY(Number.NaN)).toBe(50)
+  })
+
+  it('usa recebidoEm quando a hora do dispositivo não estava sincronizada', () => {
+    expect(
+      dataHoraDaLeitura({
+        recebidoEm: '2026-11-29T02:40:13Z',
+        timestampDispositivo: '2026-10-15T00:00:04Z',
+        horaSincronizada: false,
+      }),
+    ).toBe('2026-11-29T02:40:13Z')
+
+    expect(
+      dataHoraDaLeitura({
+        recebidoEm: '2026-11-29T02:40:13Z',
+        timestampDispositivo: '2026-11-29T02:40:10Z',
+        horaSincronizada: true,
+      }),
+    ).toBe('2026-11-29T02:40:10Z')
+
+    expect(
+      dataHoraDaLeitura({
+        recebidoEm: '2026-11-29T02:40:13Z',
+        timestampDispositivo: null,
+      }),
+    ).toBe('2026-11-29T02:40:13Z')
   })
 
   it('exporta as leituras em ordem cronológica', async () => {

@@ -12,7 +12,7 @@ import {
 } from 'recharts'
 import { ArrowUp, Check, ChevronDown, Download, RefreshCw } from 'lucide-react'
 import RotuloBarra from './RotuloBarra'
-import { calcularDominioEixoY } from './historicoChartUtils'
+import { calcularDominioEixoY, dataHoraDaLeitura } from './historicoChartUtils'
 import { NIVEL_MAXIMO_JARDIM_CM, formatarDataHora } from '../types/jardim'
 import type { Leitura } from '../types/jardim'
 
@@ -79,9 +79,7 @@ export default function HistoricoChart({
       .slice(0, limite)
       .reverse()
       .map((leitura, indice) => {
-        const { data, hora } = formatarDataHora(
-          leitura.timestampDispositivo ?? leitura.recebidoEm,
-        )
+        const { data, hora } = formatarDataHora(dataHoraDaLeitura(leitura))
         return {
           id: leitura.id ?? indice,
           rotulo: hora !== '--' ? hora : `#${indice + 1}`,
