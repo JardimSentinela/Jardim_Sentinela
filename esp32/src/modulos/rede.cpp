@@ -96,6 +96,9 @@ int postarLinha(const char* linha) {
     return -3;
   }
   http.addHeader("Content-Type", "application/json");
+  // header() so devolve o que foi pedido aqui antes do POST (collectHeaders).
+  const char* cabecalhosLidos[] = {"Retry-After", "Date"};
+  http.collectHeaders(cabecalhosLidos, 2);
   int codigo = http.POST((uint8_t*)linha, strlen(linha));
   // 429 pode trazer Retry-After em segundos (data HTTP vira 0 -> backoff).
   if (codigo == 429) {

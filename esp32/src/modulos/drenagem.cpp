@@ -229,6 +229,17 @@ static bool buscarAncora(LoteLinhas* lote) {
     if (!extrairChave(linha, boot, &seq)) break;
     if (ignorarNaSelecao(boot, seq)) continue;
     if (tipoDaLinha(linha) != codec::SNAPSHOT) continue;
+    // [SCRUM-46] Registro em contagem de recusa continua sendo a ancora. Senao, um
+    // snapshot novo (a cada 5 s no build de simulacao) troca a ancora antes da 3a
+    // tentativa, a contagem reinicia e a quarentena e a falha sistemica nunca disparam.
+    if (g_rejTentativas > 0 && seq == g_rejSeq && strcmp(boot, g_rejBoot) == 0) {
+      strncpy(melhor, linha, sizeof(melhor) - 1);
+      melhor[sizeof(melhor) - 1] = '\0';
+      memcpy(melhorBoot, boot, 9);
+      melhorSeq = seq;
+      tem = true;
+      break;
+    }
     strncpy(melhor, linha, sizeof(melhor) - 1);
     melhor[sizeof(melhor) - 1] = '\0';
     memcpy(melhorBoot, boot, 9);

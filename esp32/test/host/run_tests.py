@@ -298,6 +298,18 @@ def check_estatico() -> bool:
     else:
         print("OK   totem em tarefa propria (loop() nao o atualiza)")
 
+    # [SCRUM-46] header() do HTTPClient so devolve cabecalhos pedidos com
+    # collectHeaders antes do POST; sem isso Retry-After e Date chegam vazios.
+    rede = (MODULES_DIR / "rede.cpp").read_text(encoding="utf-8")
+    codigo_rede = "\n".join(l.split("//", 1)[0] for l in rede.splitlines())
+    if re.search(r"\.header\s*\(", codigo_rede):
+        antes_do_post = codigo_rede.split(".POST(", 1)[0]
+        if "collectHeaders(" not in antes_do_post:
+            print("FALHOU rede.cpp le cabecalhos com header() sem collectHeaders() antes do POST")
+            ok = False
+        else:
+            print("OK   cabecalhos lidos (Retry-After, Date) pedidos com collectHeaders antes do POST")
+
     # JARDIM_ID em constante unica: o id antigo nao pode reaparecer no codigo.
     legado = []
     for arquivo in CHECK_SOURCES + [MODULES_DIR / "config.h"]:

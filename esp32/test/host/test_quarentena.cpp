@@ -374,6 +374,30 @@ int main() {
     checar(g_rejTentativas == 0 && g_envio.quarentenados == 0, "contagem zerada, sem quarentena");
   }
 
+  std::printf("== 9. ancora movel: snapshot novo a cada 5 s nao zera a contagem da recusa ==\n");
+  {
+    resetar(0);
+    linha(TIPO_SNAPSHOT, 10);  // ha um snapshot pendente: a ancora e ele
+    Servidor s;
+    s.tudo400 = true;
+    Saida out;
+    uint32_t proximoSnap = 5000;
+    uint32_t seqSnap = 20;
+    bool viroSuspeito = false;
+    while (!out.vazio && !houveEspera(out, 300000) && out.rodadas < 40) {
+      while (g_agoraMs - 100000 >= proximoSnap) {
+        linha(TIPO_SNAPSHOT, seqSnap);
+        seqSnap += 10;
+        proximoSnap += 5000;
+      }
+      umaRodada(s, out);
+      if (g_suspeitosN > 0) viroSuspeito = true;
+    }
+    checar(viroSuspeito || houveEspera(out, 300000),
+           "o registro recusado chega a 3 tentativas e vira suspeito (ou falha sistemica)");
+    checar(maiorEspera(out) <= 300000, "esperas dentro do limite");
+  }
+
   std::printf("\n%s\n", falhas == 0 ? "TODOS OS CENARIOS OK" : "HOUVE FALHAS");
   return falhas == 0 ? 0 : 1;
 }
