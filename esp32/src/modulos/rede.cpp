@@ -99,13 +99,18 @@ int postarLinha(const char* linha) {
     String retry = http.header("Retry-After");
     if (retry.length() > 0) g_retryAfterSeg = (uint32_t)strtoul(retry.c_str(), nullptr, 10);
   }
-  // Primeiro 2xx sem hora confiável: guarda o Date para aplicar se o NTP falhar.
-  if (codigo >= 200 && codigo < 300 && !relogioValido() && g_epochHttp == 0) {
+  // Guarda o Date de cada 2xx. No boot ele serve de fallback se o NTP falhar;
+  // depois, a ressincronizacao periodica usa a referencia mais recente quando
+  // o relogio atrasa (ex.: simulacao pausada no Wokwi).
+  if (codigo >= 200 && codigo < 300) {
     String data = http.header("Date");
     time_t epoch = 0;
     if (data.length() > 0 && parsearDataHttp(data.c_str(), &epoch)) {
+      bool primeiroSemHora = !relogioValido() && g_epochHttp == 0;
       g_epochHttp = epoch;
-      Serial.printf("HORA: Date capturado (%ld), aguardando timeout do ntp\n", (long)epoch);
+      if (primeiroSemHora) {
+        Serial.printf("HORA: Date capturado (%ld), aguardando timeout do ntp\n", (long)epoch);
+      }
     }
   }
   http.end();

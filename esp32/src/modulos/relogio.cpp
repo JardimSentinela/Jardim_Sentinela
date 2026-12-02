@@ -6,6 +6,19 @@
 
 #include <sys/time.h>
 
+// [DEMO] O Wokwi pausa a simulação quando a aba fica em segundo plano, mas o
+// relógio do dispositivo não "pula" o tempo pausado: ele fica atrás do relógio
+// da máquina. Como a "leitura atual" da API usa o timestamp do dispositivo, as
+// leituras novas passam a parecer mais antigas que as de antes da pausa e o
+// dashboard congela no último registro anterior. Re-sincronizar o NTP de tempos
+// em tempos corrige o atraso sozinho, sem precisar reiniciar a simulação.
+#ifdef SIMULATION
+static constexpr uint32_t INTERVALO_RESYNC_NTP_MS = 60UL * 1000UL;
+#else
+static constexpr uint32_t INTERVALO_RESYNC_NTP_MS = 30UL * 60UL * 1000UL;
+#endif
+static uint32_t g_ultimoPedidoNtpMs = 0;
+
 // Diz se o relógio do sistema já está sincronizado (NTP) e portanto é confiável.
 bool relogioValido() {
   return time(nullptr) >= EPOCH_MINIMO_VALIDO;
@@ -17,6 +30,7 @@ void iniciarSincronizacaoNtp() {
   configTime(0, 0, "pool.ntp.org", "time.google.com");
   g_ntpIniciado = true;
   g_ntpInicioMs = millis();
+  g_ultimoPedidoNtpMs = g_ntpInicioMs;
   Serial.printf("HORA: ntp iniciado (timeout de %u s)\n", (unsigned)(NTP_TIMEOUT_MS / 1000));
 }
 
@@ -61,6 +75,20 @@ static void aplicarHoraHttp(time_t epoch) {
 // Acompanha a sincronização sem bloquear: NTP vence se chegar; senão aplica o
 // epoch capturado do primeiro 2xx após o timeout; sem nenhum, fica fallback.
 void atualizarHora() {
+  // Re-sincronização periódica: só depois da primeira hora válida (o bootstrap
+  // do relógio continua a cargo do NTP inicial + fallback do header Date).
+  if (g_horaResolvida &&
+      (uint32_t)(millis() - g_ultimoPedidoNtpMs) >= INTERVALO_RESYNC_NTP_MS) {
+    configTime(0, 0, "pool.ntp.org", "time.google.com");
+    // Se o NTP nao responder (a rede do Wokwi pode bloquear), o Date do ultimo
+    // 2xx e uma referencia recente. So corrige quando o relogio esta atrasado,
+    // para nao puxar para tras um relogio que o NTP ja acertou.
+    if (g_epochHttp > 0 && g_epochHttp > (time_t)time(nullptr) + 5) {
+      aplicarHoraHttp(g_epochHttp);
+    }
+    g_ultimoPedidoNtpMs = millis();
+  }
+
   if (g_horaResolvida) return;
   if (relogioValido()) {
     g_horaResolvida = true;
