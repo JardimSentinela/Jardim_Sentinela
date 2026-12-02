@@ -12,6 +12,10 @@
 // Reescreve /fila.ndjson guardando apenas os bytes [inicio, fim) do arquivo
 // atual. Grava antes em /fila.tmp e só então substitui o original por rename:
 // se faltar energia no meio, o arquivo original continua íntegro.
+// [SCRUM-46] O rename só acontece se TODOS os bytes foram lidos e gravados. Com
+// a flash cheia, write() devolve menos que o pedido: nesse caso o temporário é
+// apagado e o original fica como estava (antes, a fila era trocada por uma cópia
+// truncada e os registros sumiam sem contabilidade). Devolve false em qualquer falha.
 static bool reescreverTrecho(size_t inicio, size_t fim) {
   if (inicio >= fim) return true;
 
@@ -21,21 +25,32 @@ static bool reescreverTrecho(size_t inicio, size_t fim) {
   File tmp = LittleFS.open(ARQ_TMP, "w");
   if (!tmp) { orig.close(); return false; }
 
-  if (inicio > 0 && !orig.seek(inicio, SeekSet)) { tmp.close(); orig.close(); return false; }
+  if (inicio > 0 && !orig.seek(inicio, SeekSet)) {
+    tmp.close();
+    orig.close();
+    LittleFS.remove(ARQ_TMP);
+    return false;
+  }
 
   // Cópia em blocos: o tamanho do arquivo não é limitado pela RAM.
   char bloco[512];
   size_t restantes = fim - inicio;
+  bool completo = true;
   while (restantes > 0) {
     size_t pedir = (restantes < sizeof(bloco)) ? restantes : sizeof(bloco);
     int lidos = orig.read((uint8_t*)bloco, pedir);
-    if (lidos <= 0) break;
-    tmp.write((uint8_t*)bloco, (size_t)lidos);
+    if (lidos <= 0) { completo = false; break; }  // arquivo menor que o esperado
+    if (tmp.write((uint8_t*)bloco, (size_t)lidos) != (size_t)lidos) { completo = false; break; }
     restantes -= (size_t)lidos;
   }
   tmp.close();
   orig.close();
 
+  if (!completo) {
+    LittleFS.remove(ARQ_TMP);
+    Serial.println("ERRO: copia da fila incompleta (flash cheia?); fila original mantida");
+    return false;
+  }
   return LittleFS.rename(ARQ_TMP, ARQ_FILA);
 }
 
@@ -147,7 +162,11 @@ static void recuperarLinhaParcial() {
   f.close();
   if (corte < total) {
     Serial.printf("AVISO: linha parcial removida (%u bytes)\n", (unsigned)(total - corte));
-    reescreverTrecho(0, corte);
+    // [SCRUM-46] corte == 0: o arquivo só tinha a linha parcial (queda de energia na
+    // primeira gravação). reescreverTrecho(0, 0) não faz nada, e o próximo registro
+    // seria colado no texto cortado; então o arquivo é removido.
+    if (corte == 0) LittleFS.remove(ARQ_FILA);
+    else reescreverTrecho(0, corte);
   }
 }
 
@@ -185,7 +204,8 @@ static bool compactarFila(bool forcar = false) {
 
 // Grava um registro no fim do arquivo /fila.ndjson (uma linha JSON terminada em
 // LF). Se o arquivo estiver cheio, descarta os registros mais antigos para
-// caber o novo; o registro novo nunca é descartado por falta de espaço.
+// caber o novo. O registro novo só é descartado se a compactação falhar (disco
+// cheio ou erro de escrita); nesse caso `descartados` é incrementado e há log.
 void persistir(const Evento& e) {
   // Se a gravação anterior pode ter sido interrompida, repara o arquivo antes.
   if (arquivoPodeTerLinhaParcial) {
@@ -250,6 +270,9 @@ void limparFila() {
   LittleFS.remove(ARQ_TMP);
   descartados = 0;
   g_envio.perdidos = 0;  // comeca uma contabilidade nova junto com o arquivo
+  g_envio.quarentenados = 0;
+  g_suspeitosN = 0;      // suspeitos e contagem de recusas apontavam para linhas apagadas
+  g_rejTentativas = 0;
   zerarLatencia();       // o teste de 20 min comeca com p50/p95 limpos
   arquivoPodeTerLinhaParcial = false;
 

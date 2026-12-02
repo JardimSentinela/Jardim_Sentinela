@@ -1,0 +1,3 @@
+# A fixture e comparada byte a byte pelo teste de host: sem conversao de fim de linha
+# (no Windows, o autocrlf a transformaria em CRLF e o teste falharia).
+*.ndjson text eol=lf

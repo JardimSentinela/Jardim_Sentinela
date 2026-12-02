@@ -17,6 +17,7 @@ struct ContadoresEnvio {
   uint32_t dizimados;   // snapshots de backfill descartados pela politica (INC 7B)
   uint32_t perdidos;    // nao confirmados removidos pela compactacao (INC 8A)
   uint32_t rejeitadosVersao;  // quadros rejeitados pela versao do codec (v2)
+  uint32_t quarentenados;     // registros recusados pela API/invalidos e pulados (SCRUM-46)
 };
 
 // Estado do Wi-Fi, avancado por atualizarWifi() no loop (nunca bloqueia).
@@ -57,6 +58,18 @@ extern uint32_t g_reancoragens;        // cursor sumiu (compactacao): recomecou
 
 extern ChaveResolvida g_resolvidos[32];
 extern uint8_t  g_resolvidosN;
+
+// [SCRUM-46] Quarentena. Registro recusado (400/422 ou linha local invalida) e
+// contado em (g_rejBoot, g_rejSeq, g_rejTentativas). Ao atingir
+// TENTATIVAS_ANTES_DA_QUARENTENA vira "suspeito": sai da selecao ate que outro
+// registro receba 2xx (entra em quarentena) ou outro tambem seja recusado
+// (falha sistemica: volta para a fila). So existe em RAM: um reboot recomeca.
+struct Suspeito { char boot[9]; uint32_t seq; };
+extern Suspeito g_suspeitos[MAX_SUSPEITOS];
+extern uint8_t  g_suspeitosN;
+extern char     g_rejBoot[9];
+extern uint32_t g_rejSeq;
+extern uint8_t  g_rejTentativas;
 extern bool     g_ancoraEnviada;
 extern bool     g_ancoraSelecionada;
 

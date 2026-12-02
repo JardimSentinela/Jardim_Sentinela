@@ -734,10 +734,12 @@ representam as decisões de domínio deste documento.
    mesmo segundo (a API devolve 200 com o registro existente). Se o evento descartado
    fosse uma ponta da janela, a tendência seria calculada com dados incompletos, sem
    detecção. (Texto original: "a ingestão não será alterada neste trabalho"; alterada depois, a pedido dos reviews do PR #23.)
-7. **Possível duplicata em corrida:** [Provável] a checagem da SW-10 consulta e depois
-   grava, sem restrição de unicidade na entidade; requisições simultâneas idênticas
-   podem gerar duplicatas. Elas têm o mesmo horário e o mesmo nível, então o tratamento
-   de empates as tolera.
+7. **Duplicata em corrida:** [corrigido para o firmware] a entidade `Leitura` tem
+   `@UniqueConstraint(jardimId, bootId, seq)` e o controller trata a violação devolvendo a leitura
+   existente (200); ver `UnicidadeLeituraTests`. [SCRUM-46] **Resta** a origem sem `bootId`/`seq`
+   (simulador): a checagem por timestamp consulta e depois grava, sem restrição de unicidade, então
+   requisições simultâneas idênticas dessa origem podem duplicar. Elas têm o mesmo horário e o mesmo
+   nível, então o tratamento de empates as tolera.
 8. **Série única por jardim:** pode misturar fontes de resolução diferente (degraus de
    5 cm e sonda contínua); a comparabilidade no hardware está por validar.
 9. ~~Divergência temporária de ordenação~~ **Resolvida** pela SW-11 (seção 12): histórico,

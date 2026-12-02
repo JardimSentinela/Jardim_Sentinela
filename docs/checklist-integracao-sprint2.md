@@ -77,6 +77,10 @@ decidir o nome oficial.
   `feat/SCRUM-34-HW-03-...`, que ainda não foi mergeada em `develop` — o
   card **HW-04** ([SCRUM-36], status "Validação" no Jira) é quem traz isso.
   Até lá, a idempotência usa `timestamp`.
+  **[Atualizado em 28/11/2026, SCRUM-46]** Isso era verdade em 14/11 e **deixou de ser**: a branch
+  SCRUM-34 foi mergeada ([JardimSentinela/Jardim_Sentinela#14](https://github.com/JardimSentinela/Jardim_Sentinela/pull/14))
+  e a API identifica a leitura por `idJardim` + `bootId` + `seq` quando o firmware os envia
+  (`docs/contrato-telemetria.md` §1.4).
 
 ## 3. Validar exemplos JSON
 

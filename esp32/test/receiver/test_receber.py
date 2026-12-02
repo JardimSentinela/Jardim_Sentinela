@@ -97,5 +97,63 @@ class ReceptorTest(unittest.TestCase):
         self.assertEqual(self.stats()["requisicoes"], 0)
 
 
+class RecusaTest(unittest.TestCase):
+    """[SCRUM-46] Simula uma API que recusa registros (400) para o Wokwi exercitar a
+    quarentena (um registro) e a falha sistemica (todos)."""
+
+    def subir(self, **recusa) -> str:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.estado = receber.Estado(Path(self.tmp.name))
+        self.httpd = receber.Servidor(
+            ("127.0.0.1", 0), receber.Handler, self.estado, "", True, **recusa
+        )
+        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+        self.thread.start()
+        return f"http://127.0.0.1:{self.httpd.server_address[1]}"
+
+    def tearDown(self) -> None:
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        self.thread.join(timeout=2)
+        self.tmp.cleanup()
+
+    @staticmethod
+    def postar(base: str, seq: int):
+        corpo = {"tipo": "snapshot", "bootId": "AABBCCDD", "seq": seq, "nivelAgua": 1.0}
+        pedido = Request(
+            f"{base}/api/leituras",
+            data=json.dumps(corpo).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        return urlopen(pedido, timeout=2)
+
+    def test_recusa_so_os_seq_indicados_e_nao_registra_o_recusado(self) -> None:
+        base = self.subir(recusar_seqs={3}, recusar_codigo=400)
+        with self.assertRaises(HTTPError) as erro:
+            self.postar(base, 3)
+        self.assertEqual(erro.exception.code, 400)
+        corpo = json.loads(erro.exception.read())
+        self.assertEqual(corpo["erro"], "PAYLOAD_INVALIDO")
+        with self.postar(base, 4) as resposta:
+            self.assertEqual(resposta.status, 200)
+        resumo = self.estado.resumo()
+        self.assertEqual(resumo["unicas"], 1)  # so o seq 4 foi aceito
+        self.assertEqual(resumo["boots"]["AABBCCDD"]["seq_max"], 4)
+
+    def test_recusar_todos_devolve_o_codigo_escolhido(self) -> None:
+        base = self.subir(recusar_todos=True, recusar_codigo=422)
+        for seq in (1, 2, 3):
+            with self.assertRaises(HTTPError) as erro:
+                self.postar(base, seq)
+            self.assertEqual(erro.exception.code, 422)
+        self.assertEqual(self.estado.resumo()["requisicoes"], 0)
+
+    def test_sem_opcoes_aceita_tudo_como_antes(self) -> None:
+        base = self.subir()
+        with self.postar(base, 3) as resposta:
+            self.assertEqual(resposta.status, 200)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -56,8 +56,15 @@ static uint32_t g_reancoragens = 0;
 struct ChaveResolvida { char boot[9]; uint32_t seq; };
 static ChaveResolvida g_resolvidos[32];
 static uint8_t g_resolvidosN = 0;
+// [SCRUM-46] A selecao pula os suspeitos da quarentena (aqui sempre vazio).
+struct Suspeito { char boot[9]; uint32_t seq; };
+static Suspeito g_suspeitos[3];
+static uint8_t g_suspeitosN = 0;
 static bool g_ancoraEnviada = false;
 static bool g_ancoraSelecionada = false;
+static char g_rejBoot[9] = {0};
+static uint32_t g_rejSeq = 0;
+static uint8_t g_rejTentativas = 0;
 static struct { uint32_t dizimados; } g_envio = {0};
 
 struct LoteLinhas {
@@ -117,6 +124,9 @@ static void resetarEstado() {
   g_resolvidosN = 0;
   g_ancoraEnviada = false;
   g_ancoraSelecionada = false;
+  g_rejBoot[0] = '\0';
+  g_rejSeq = 0;
+  g_rejTentativas = 0;
   g_envio.dizimados = 0;
 }
 

@@ -41,9 +41,9 @@ Um objeto JSON por leitura. Firmware e simulador enviam o **mesmo payload** ao
 
 | Campo (firmware e simulador) | Alias também aceito | Tipo             | Unidade          | Obrigatório | Regra de validação        | Exemplo                  |
 | ---------------------------- | ------------------- | ---------------- | ---------------- | ----------- | ------------------------- | ------------------------ |
-| `idJardim`                   | `jardimId`          | string           | —                | sim         | não vazio                 | `"J01"`                  |
-| `idSensor`                   | `sensorId`          | string           | —                | sim         | não vazio                 | `"S01"`                  |
-| `nivelAgua`                  | `nivelCm`           | number (decimal) | centímetros      | sim         | não negativo              | `42.5`                   |
+| `idJardim`                   | `jardimId`          | string           | —                | sim         | não vazio, até 64 caracteres | `"J01"`               |
+| `idSensor`                   | `sensorId`          | string           | —                | sim         | não vazio, até 64 caracteres | `"S01"`               |
+| `nivelAgua`                  | `nivelCm`           | number (decimal) | centímetros      | sim         | de 0 a 255,0              | `42.5`                   |
 | `bateria`                    | —                   | number (inteiro) | escala 0-100 (%) | sim         | inteiro entre 0 e 100     | `87`                     |
 | `timestamp`                  | —                   | string           | ISO-8601 em UTC  | **não**     | data/hora ISO-8601 válida | `"2026-11-12T12:00:00Z"` |
 
@@ -54,8 +54,13 @@ Um objeto JSON por leitura. Firmware e simulador enviam o **mesmo payload** ao
   leitura (idempotência); sem eles vale `jardimId + sensorId + timestamp`, como antes.
   Registros sem esses campos (simulador, antigos) continuam aceitos e elegíveis.
   Quando `horaSincronizada = false`, a API ordena a leitura por `recebidoEm` (ver 3.4).
-- Campos ainda desconhecidos (`deltaTMs`, `lat`, `lon`) são **aceitos e descartados**
-  (ver 3.3).
+- Campos ainda desconhecidos (`deltaTMs`, `lat`, `lon` e `origem`) são **aceitos e
+  descartados** (ver 3.3). `origem` (`"simulacao"` ou `"campo"`) é emitido pelo firmware em
+  toda linha; a API não o usa nem o guarda (decisão de 28/11/2026).
+- [SCRUM-46] **Limites de entrada:** `idJardim`/`idSensor` com no máximo 64 caracteres e
+  `nivelAgua` de 0 a 255,0 (o mesmo teto do codec do firmware, que recusa valores maiores).
+  `bateria` decimal (ex.: 97.5) é **truncada para inteiro** pelo Jackson (97), sem erro; o
+  firmware só envia inteiros (decisão de 28/11/2026: não aplicar validação mais rígida).
 - O **nome oficial** do campo (`idJardim` × `jardimId`, etc.) não está fechado
   (ver 3.1). Enquanto isso, os dois nomes valem.
 
@@ -98,10 +103,15 @@ Endpoints de leitura (detalhes e exemplos em `docs/api-dashboard.md`):
 
 ### 1.4 Idempotência (reenvio)
 
-Se o payload traz `timestamp`, a mesma combinação **`idJardim` + `idSensor` +
-`timestamp`** é tratada como o **mesmo evento**: o reenvio devolve **200** com a
-leitura já existente e **não duplica**. A primeira gravação devolve **201**.
-Sem `timestamp`, não há como detectar duplicata: cada envio grava uma leitura nova.
+Quando o payload traz `bootId` e `seq` (firmware), a identidade da leitura é **`idJardim` +
+`bootId` + `seq`** (o banco também garante a unicidade): o reenvio devolve **200** com a leitura
+já existente e **não duplica**, mesmo com timestamp diferente. A primeira gravação devolve **201**.
+
+Sem `bootId`/`seq` (simulador, registros antigos), vale **`idJardim` + `idSensor` +
+`timestamp`**, com resolução de **1 segundo**: dois eventos do mesmo sensor no mesmo segundo
+viram um só. Sem `timestamp`, não há como detectar duplicata: cada envio grava uma leitura
+nova. [SCRUM-46] Decisão de 28/11/2026: essa chave por timestamp fica como está; só o simulador
+a usa, e o firmware sempre envia `bootId` e `seq`.
 
 ### 1.5 Erros
 
@@ -111,9 +121,15 @@ Sem `timestamp`, não há como detectar duplicata: cada envio grava uma leitura 
 | Corpo não é JSON válido, ou tipo errado | 400  | `CORPO_ILEGIVEL`   |
 | Jardim sem nenhuma leitura (`GET /api/jardins/{id}` e `/leituras`) | 404 | `JARDIM_NAO_ENCONTRADO` |
 | Leitura inexistente (`GET /api/leituras/{id}`) | 404 | corpo vazio |
+| Parâmetro de consulta com tipo errado (ex.: `limite=abc`) | 400 | `PARAMETRO_INVALIDO` |
+| Método não permitido no endereço (ex.: `PUT /api/leituras`) | 405 | `METODO_NAO_SUPORTADO` |
+| Corpo que não é `application/json` | 415 | `MEDIA_TYPE_NAO_SUPORTADO` |
+| Falha inesperada (ex.: banco indisponível) | 500 | `ERRO_INTERNO` (sem detalhe interno) |
 
-Formato do corpo de erro (400 e 404 de jardim): `status`, `erro`, `mensagem`,
-`campos` (lista de `{campo, mensagem}`; vazia no 404) e `momento`.
+Formato do corpo de erro (todos os casos acima, exceto o 404 de leitura): `status`, `erro`,
+`mensagem`, `campos` (lista de `{campo, mensagem}`; vazia fora do 400 de validação) e `momento`.
+[SCRUM-46] 415, 405, `PARAMETRO_INVALIDO` e 500 passaram a sair neste formato; antes saíam no
+formato padrão do Spring. Uma rota que não existe continua devolvendo o 404 padrão.
 
 ### 1.6 Formato dos ids
 
@@ -125,6 +141,38 @@ firmware migrar, para não rejeitá-lo. O firmware já envia `idJardim: "J01"`
 (constante `JARDIM_ID`); os ids de sensor `sensor-01`..`sensor-04` (legado, não
 `S01`..`S04`) seguem como estão e ainda precisam migrar: **legado a migrar**, não
 padrão. A migração dos sensores é do time de hardware (dicionário, seção 6).
+
+[SCRUM-46] **Decisão fechada em 28/11/2026:** a migração dos ids do firmware **não** será feita
+nesta entrega, e a API **não** valida o formato `J01`/`S01`: ativá-la faria a API recusar o
+firmware (`sensor-01..04`) e a fila inteira esperaria. A API só limita o tamanho (64
+caracteres). `sensor-04` e `jardim-centro-01` continuam aceitos (há teste).
+
+### 1.7 O que o firmware faz com cada resposta
+
+O firmware só confirma um registro com **2xx** (201 ou 200); ele não examina o corpo da
+resposta. Cada registro não confirmado continua no arquivo e é reenviado: **nada é descartado
+por causa de uma resposta**. [SCRUM-46]
+
+| Resposta | Significado | O firmware |
+| --- | --- | --- |
+| 201, 200 | gravado, ou já existia | confirma o registro e avança o cursor |
+| **400, 422** | a API recusou **este** registro | tenta de novo até 3 vezes (espera de 2 s e 4 s). Se persistir, o registro vira *suspeito* e é pulado na seleção: o próximo registro é enviado. Se o próximo receber 2xx, o suspeito entra em **quarentena** (o cursor passa por ele; a linha fica no arquivo até a compactação; contador `quarentenados` no comando `i`). Se outros registros também forem recusados e já houver 3 suspeitos, é **falha sistêmica**: os suspeitos voltam à fila e vale a espera de 5 min |
+| 401, 403, 404, 405, 413, 415 e demais 4xx | problema sistêmico (credencial, URL, formato) | para a fila; nova tentativa em 5 min; nada é pulado |
+| 408 | tempo esgotado | backoff curto, como 5xx |
+| 429 | limite de requisições | espera o `Retry-After` (de 5 a 300 s) ou 30, 60, 120, 240, 300 s |
+| 5xx, timeout, rede | transitório | backoff de 2, 4, 8, 16, 32 e 60 s |
+| 3xx | redirecionamento (não é seguido) | falha comum, com backoff |
+
+- **Timeout:** 10 s para `http://` (Private Gateway local) e 30 s para `https://`. Enquanto
+  espera a resposta, o `loop()` fica preso; a amostragem e o totem rodam em tarefas próprias.
+  A fila de RAM entre a amostragem e o `loop()` tem **64** eventos; se encher, o registro novo é
+  descartado e contado em `descartados`.
+- **Linha local inválida** (o gateway não consegue convertê-la): mesma regra de 400/422.
+- **Limite conhecido:** mais de 3 registros ruins **consecutivos**, sem nenhum bom entre eles, são
+  tratados como falha sistêmica (a fila espera 5 min). Um reinício apaga os suspeitos (ficam só
+  em RAM): o registro ruim é tentado 3 vezes de novo.
+- Decisão e justificativa: `docs/decisoes-tecnicas.md`, Anexo A.4. Testes:
+  `esp32/test/host/test_quarentena.cpp` e `test_backoff.cpp`.
 
 ---
 
@@ -149,6 +197,7 @@ padrão. A migração dos sensores é do time de hardware (dicionário, seção 
 | `deltaTMs`        | number (int)    | milissegundos    | **só evento de SUBIDA de nível**   | Tempo entre patamares. **Omitido** nas quedas e nos snapshots/boot, para economizar bytes |
 | `lat` / `lon`     | number (6 casas)| graus            | **só a linha de boot** (simulação)  | Coordenadas configuradas do jardim. **PLACEHOLDER** (`0.0`) — valor configurado, não medido; a equipe define o valor real |
 | `horaSincronizada`| boolean         | —                | **todas**                          | `true` se o relógio estava sincronizado (NTP) quando o registro nasceu; `false` enquanto o horário é **estimado** |
+| `origem`          | string          | —                | **todas**                          | `"simulacao"` (build `SIMULATION`, sempre ativo hoje) ou `"campo"` (reservado ao piloto com rádio). Aceito e **ignorado** pela API [SCRUM-46] |
 | `estado`          | string          | —                | **só registros com classificação** | Estado físico da sonda: `NORMAL`, `ENCHENDO`, `TRANSBORDANDO` ou `ALAGADO`. Faixas e histerese **provisórias** (`esp32/src/modulos/estado_fisico.h`). Omitido em registro sem classificação (ex.: eventos T1592) |
 | `tendenciaDispositivo` | string     | —                | **só registros com classificação** | Tendência calculada pelo firmware (`SUBINDO`, `ESTAVEL`, `DESCENDO`, `INSUFICIENTE`, `INDETERMINADO`, `DESATUALIZADO`). Só auditoria na API |
 | `versaoRegra`     | string          | —                | **junto com `estado` ou `tendenciaDispositivo`** | Versão da regra que classificou (`v1-provisoria-2026-11`) |
@@ -218,7 +267,12 @@ Consequências para quem lê:
 - O número de registros perdidos aparece no contador `descartados` (mostrado no
   monitor serial) e pode ser deduzido pelo salto de `seq`.
 - O arquivo **nunca** termina com linha incompleta: se falta energia no meio de
-  uma gravação, a linha truncada é removida no boot seguinte.
+  uma gravação, a linha truncada é removida no boot seguinte. [SCRUM-46] Se o arquivo só
+  tinha essa linha (queda na primeira gravação), ele é removido.
+- [SCRUM-46] A compactação só troca o arquivo depois de copiar **todos** os bytes para o
+  temporário. Se a flash estiver cheia e a cópia falhar, o temporário é apagado e a fila
+  original **continua íntegra**. Nesse caso o registro novo é descartado (e contado em
+  `descartados`); o registro novo só é descartado quando a compactação falha.
 
 ### 2.5 `lat`/`lon`: simulação × piloto
 
@@ -246,6 +300,10 @@ Consequências para quem lê:
 | 2026-11-14 | Em payloads novos de requisição, usar `idJardim`/`idSensor`/`nivelAgua`/`timestamp` (ver dicionário, regra 4) | decidido (a comunicar ao time) |
 | 2026-11-26 | `horaSincronizada = false` ordena por `recebidoEm` (F1); `tipo = boot` não é leitura atual (F2) | implementado |
 | 2026-11-27 | `incluirBoot` no histórico (padrão `true`); dashboard usa `false` (PR #33) | implementado |
+| 2026-11-28 | Um 400/422 é recusa de **um** registro: 3 tentativas, suspeito, quarentena quando outro registro recebe 2xx; falha sistêmica devolve os suspeitos à fila (ver 1.7) | implementado (SCRUM-46) |
+| 2026-11-28 | Limites de entrada: ids até 64 caracteres, `nivelAgua` até 255,0. Formato `J01`/`S01` **não** validado; migração dos ids do firmware fora desta entrega (ver 1.6) | implementado (SCRUM-46) |
+| 2026-11-28 | `origem` documentado como campo aceito e ignorado; idempotência por timestamp (1 s) mantida só para origens sem `bootId`/`seq`; `bateria` decimal continua truncada | decidido (a comunicar ao time) |
+| 2026-11-28 | 415, 405, parâmetro inválido e 500 no formato padrão de erro (ver 1.5) | implementado (SCRUM-46) |
 
 ### 3.1 Nomes de campo: firmware × nome interno da API — ponte mantida por ora
 
@@ -272,7 +330,7 @@ ser **confirmado com o time de hardware**.
 > ser lidos (ver 1.1 e 3.4). Falta decidir a detecção explícita de **perda** (buraco em `seq`). O
 > texto abaixo vale para o que continua ignorado.
 
-`deltaTMs`, `lat` e `lon` são desconhecidos para o DTO e **ignorados em silêncio** (o Jackson 3 do
+`deltaTMs`, `lat`, `lon` e `origem` são desconhecidos para o DTO e **ignorados em silêncio** (o Jackson 3 do
 Spring Boot 4 desliga `FAIL_ON_UNKNOWN_PROPERTIES` por padrão): o dado é aceito e descartado.
 
 `tipo`, `bootId`, `seq` e `horaSincronizada` agora existem no DTO e são persistidos. Com `bootId` e

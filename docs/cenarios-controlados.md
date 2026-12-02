@@ -140,16 +140,25 @@ Roteiro derivado de `docs/validacao-sinalizacao.md` (SW-13). Use **somente
 
 ## Pendências de integração
 
+> **[Atualizado em 28/11/2026, SCRUM-46]** Os itens abaixo descrevem 21/11. Hoje: o SW-15
+> ([#30](https://github.com/JardimSentinela/Jardim_Sentinela/pull/30)) e o dashboard
+> ([#26](https://github.com/JardimSentinela/Jardim_Sentinela/pull/26)) **já estão na `develop`**;
+> os passos 3.14 e 3.16 **foram executados em 24/11** (3.14 passou; 3.16 validado com ressalvas, ver
+> `docs/relatorio-integracao-sw12.md` §6.4); e os limites do dashboard foram alinhados aos do
+> firmware (22/45/60 cm, ajuste F3 do SW-12).
+
 - O SW-15 (SCRUM-30) ainda não entrou na `develop`. Sem ele não há classificação
   de drenagem lenta; o gerador já produz a sequência, mas a regra está na
-  branch do SCRUM-30.
+  branch do SCRUM-30. *(superado: entrou no #30)*
 - Os passos 3.14 (confirmar `42.5` no receptor com `pot4` em 42,5 cm) e 3.16
   (receptor fora do ar, sem som contínuo) continuam pendentes no Wokwi, como
   registrado em `docs/validacao-sinalizacao.md` e no review do #24.
+  *(superado: executados em 24/11)*
 - A `develop` já aceita `tipo`, `bootId` e `seq` (SW-11/SW-14), então o reset
   por novo `bootId` vale sem depender de trocar os timestamps.
 - O #26 (dashboard) segue aberto e usa limites de fallback 15/30/45 cm, contra
   22/45/60 cm do firmware. Para a apresentação, conferir se o `estado` enviado
   pela API está sendo priorizado; essa divergência é tratada no próprio #26.
+  *(superado: #26 mergeado e limites alinhados)*
 - PlatformIO não está disponível no ambiente onde este documento foi escrito;
   `pio run` e o Wokwi precisam ser executados pelo time.

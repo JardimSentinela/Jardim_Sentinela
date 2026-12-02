@@ -4,6 +4,7 @@ import java.time.Instant;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -28,21 +29,29 @@ import jakarta.validation.constraints.Size;
  *
  * {@code timestamp} é opcional: o simulador não o envia hoje e seu
  * comportamento não muda. Quando o firmware o envia, habilita a idempotência
- * básica do SCRUM-44 [SW-10] (ver LeituraController). Não usei
- * {@code bootId}/{@code seq} como chave porque esses campos só existem no
- * formato NDJSON mais rico da branch feat/SCRUM-34 (ainda não mergeada em
- * develop) — ver "Dado a verificar" na entrega.
+ * básica do SCRUM-44 [SW-10] (ver LeituraController). Quando o firmware envia
+ * {@code bootId} e {@code seq} (SW-14), eles passam a identificar a leitura
+ * (idempotência por jardim + bootId + seq); o timestamp só vale sem eles.
+ *
+ * [SCRUM-46][IN-02] Limites de entrada: {@code jardimId} e {@code sensorId} têm no
+ * máximo 64 caracteres, e {@code nivelCm} no máximo 255,0 (o mesmo teto do codec do
+ * firmware, que recusa valores maiores). O formato dos ids ({@code J01}/{@code S01}) NÃO
+ * é validado: o firmware ainda envia {@code sensor-01..04} e rejeitá-lo faria a fila
+ * inteira esperar.
  */
 public record LeituraRequest(
         @NotBlank
+        @Size(max = 64, message = "deve ter no máximo 64 caracteres")
         @JsonAlias("idJardim")
         String jardimId,
 
         @NotBlank
+        @Size(max = 64, message = "deve ter no máximo 64 caracteres")
         @JsonAlias("idSensor")
         String sensorId,
 
         @NotNull @PositiveOrZero
+        @DecimalMax(value = "255.0", message = "deve ser no máximo 255,0 cm")
         @JsonAlias("nivelAgua")
         Double nivelCm,
 

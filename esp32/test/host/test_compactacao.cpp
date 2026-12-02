@@ -14,6 +14,9 @@ struct File {
   size_t pos = 0;
   bool aberto = false;
   bool escrita = false;
+  // Injecao de falha: o "disco" so aceita ate 'limite' bytes neste arquivo
+  // (flash cheia). O valor padrao nao limita nada.
+  size_t limite = (size_t)-1;
 
   operator bool() const { return aberto; }
   size_t size() const { return data ? data->size() : 0; }
@@ -42,6 +45,8 @@ struct File {
   }
   size_t write(const uint8_t* buf, size_t n) {
     if (!data || !escrita) return 0;
+    if (pos >= limite) return 0;
+    if (pos + n > limite) n = limite - pos;  // escrita parcial: devolve menos que o pedido
     if (pos > data->size()) data->resize(pos, '\0');
     for (size_t i = 0; i < n; i++) {
       if (pos + i < data->size()) (*data)[pos + i] = (char)buf[i];
@@ -61,6 +66,7 @@ struct FakeLittleFS {
   std::string tmp;
   bool temFila = false;
   bool temTmp = false;
+  size_t limiteTmp = (size_t)-1;  // capacidade do temporario (injecao de falha)
 
   File open(const char* caminho, const char* modo) {
     File f;
@@ -81,6 +87,7 @@ struct FakeLittleFS {
     f.data = alvo;
     f.aberto = true;
     f.escrita = (modo[0] == 'a' || modo[0] == 'w');
+    if (ehTmp) f.limite = limiteTmp;
     f.pos = (modo[0] == 'a') ? alvo->size() : 0;
     return f;
   }
@@ -186,6 +193,7 @@ static void resetar() {
   LittleFS.tmp.clear();
   LittleFS.temFila = false;
   LittleFS.temTmp = false;
+  LittleFS.limiteTmp = (size_t)-1;
   descartados = 0;
   g_envio = {0, 0, 0, 0, 0};
   g_resolvidosN = 0;
@@ -349,6 +357,36 @@ int main() {
   checar(descartados.load() > 0, "descartados contabilizados");
   checar(g_envio.perdidos == descartados.load(),
          "sem cursor, todos os removidos sao nao confirmados");
+
+  // [SCRUM-46] Falha de escrita durante a compactacao (flash cheia): o arquivo
+  // original tem de continuar intacto. Antes da correcao, o rename trocava a
+  // fila por um temporario truncado e os registros sumiam sem contabilidade.
+  std::printf("== 14. disco cheio no temporario: original intacto ==\n");
+  resetar();
+  montar(10);
+  {
+    std::string antes = LittleFS.fila;
+    LittleFS.limiteTmp = 100;  // cabem 100 bytes; a copia precisa de ~280
+    checar(!compactarFila(true), "compactacao reporta falha");
+    checar(LittleFS.fila == antes, "fila original intacta (nenhum registro perdido)");
+    checar(!LittleFS.temTmp, "temporario removido");
+    checar(descartados.load() == 0, "descartados=0 (nada foi removido)");
+    checar(g_envio.perdidos == 0, "perdidos=0 (nada foi removido)");
+
+    LittleFS.limiteTmp = (size_t)-1;  // o disco volta a ter espaco
+    checar(compactarFila(true), "com espaco de novo, a compactacao funciona");
+    checar(contarLinhas() == 7 && contemSeq(9), "fila compactada normalmente");
+  }
+
+  // [SCRUM-46] Arquivo so com uma linha parcial (queda de energia na primeira
+  // gravacao): o reparo tem de remover a linha. Antes, reescreverTrecho(0, 0)
+  // nao fazia nada e o proximo registro era colado no texto cortado.
+  std::printf("== 15. arquivo so com linha parcial e reparado ==\n");
+  resetar();
+  LittleFS.fila = "{\"tipo\":\"boot\",\"idJardim\":\"J01\",\"idSen";
+  LittleFS.temFila = true;
+  recuperarLinhaParcial();
+  checar(LittleFS.fila.empty(), "linha parcial removida (arquivo vazio)");
 
   std::printf("\n%s\n", falhasTeste == 0 ? "TODOS OS CENARIOS OK" : "HOUVE FALHAS");
   return falhasTeste == 0 ? 0 : 1;
