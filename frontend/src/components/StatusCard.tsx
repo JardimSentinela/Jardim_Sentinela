@@ -158,6 +158,14 @@ export default function StatusCard({
           )}
         </div>
       )}
+      {jardim.tendencia === 'DESATUALIZADO' && (
+        <p
+          role="status"
+          className="mt-4 rounded-lg border border-current/30 bg-black/5 px-3 py-2 text-sm font-medium"
+        >
+          Sensor sem dados recentes; exibindo a última leitura recebida.
+        </p>
+      )}
     </section>
   )
 }

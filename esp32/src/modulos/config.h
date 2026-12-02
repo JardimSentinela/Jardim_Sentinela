@@ -69,7 +69,11 @@ constexpr uint32_t PERIODO_SNAPSHOT_MS = 60000;
 
 // Rede e envio (INC 2). Timeouts em ms; o loop consulta o estado sem esperar.
 constexpr uint32_t WIFI_TIMEOUT_MS     = 15000;  // desiste de conectar sem travar
+#ifdef SIMULATION
+constexpr uint32_t WIFI_RETENTATIVA_MS = 5000;   // Wokwi recupera a conexao mais rapido
+#else
 constexpr uint32_t WIFI_RETENTATIVA_MS = 30000;  // espera para tentar de novo
+#endif
 // No Wokwi o handshake TLS e mais lento que no hardware (CPU limitada e
 // gateway no meio); 8 s abortavam a conexao com mbedTLS -80 (CONN_RESET).
 // O HTTP local (host.wokwi.internal) nao sofre disso, mas o limite maior

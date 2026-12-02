@@ -77,6 +77,20 @@ describe('useJardimData', () => {
     expect(fetchHistoricoMock).toHaveBeenCalledWith('J01', 100, false)
   })
 
+  it('atualiza imediatamente quando a aba volta a ficar visível', async () => {
+    fetchJardimMock.mockResolvedValue(jardim)
+    fetchHistoricoMock.mockResolvedValue([leitura])
+
+    renderHook(() => useJardimData('J01', { intervaloPollingMs: 60_000 }))
+    await waitFor(() => expect(fetchJardimMock).toHaveBeenCalledTimes(1))
+
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+
+    await waitFor(() => expect(fetchJardimMock).toHaveBeenCalledTimes(2))
+  })
+
   it('expõe erro quando a API está indisponível, sem inventar dados', async () => {
     fetchJardimMock.mockRejectedValue(new ApiError('API fora do ar', 0, 'REDE'))
     fetchHistoricoMock.mockRejectedValue(new ApiError('API fora do ar', 0, 'REDE'))

@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   JARDINS_MONITORADOS,
@@ -93,6 +93,21 @@ describe('useJardinsRede', () => {
       estado: 'NORMAL',
       ultimaLeituraEm: '2026-11-19T10:00:00Z',
     })
+  })
+
+  it('atualiza a rede imediatamente quando a aba volta a ficar visível', async () => {
+    fetchJardimMock.mockImplementation(async (id) => JARDINS[id])
+
+    renderHook(() =>
+      useJardinsRede(JARDINS_MONITORADOS, { intervaloPollingMs: 60_000 }),
+    )
+    await waitFor(() => expect(fetchJardimMock).toHaveBeenCalledTimes(4))
+
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+
+    await waitFor(() => expect(fetchJardimMock).toHaveBeenCalledTimes(8))
   })
 
   it('isola a falha de um jardim sem derrubar os demais', async () => {

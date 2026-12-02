@@ -91,6 +91,11 @@ Antes de rodar, prepare o Wokwi:
 O J01 deve atualizar a cada ~5 s. Com 5 snapshots, `GET /api/jardins/J01/tendencia` calcula
 `SUBINDO`/`ESTAVEL`/`DESCENDO`.
 
+O dashboard consulta o jardim selecionado a cada 2 s e a rede completa a cada 5 s; ao
+voltar para a aba, ele consulta novamente imediatamente. Se a API seguir acessível mas o
+firmware parar de enviar, o painel identifica o sensor como desatualizado. No Wokwi, uma
+queda de Wi-Fi é tentada novamente a cada 5 s.
+
 ### 3.3 Simulador forçado
 
 ```bash

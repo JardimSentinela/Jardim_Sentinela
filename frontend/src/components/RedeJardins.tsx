@@ -65,6 +65,11 @@ function ConteudoJardim({ jardim }: { jardim: JardimResponse }) {
         <dd className="mt-0.5 text-[var(--cor-texto)]">
           {temAtualizacao ? `${data} · ${hora}` : '--'}
         </dd>
+        {jardim.tendencia === 'DESATUALIZADO' && (
+          <dd className="mt-1 text-xs font-medium text-[#9a3412] dark:text-[#fdba74]">
+            Sensor sem dados recentes
+          </dd>
+        )}
       </div>
     </dl>
   )

@@ -133,6 +133,23 @@ describe('RedeJardins', () => {
     expect(onSelecionar).toHaveBeenCalledWith('J02')
   })
 
+  it('sinaliza jardim cuja tendência indica que o sensor está desatualizado', () => {
+    render(
+      <RedeJardins
+        itens={[
+          {
+            ...ITENS[0],
+            jardim: { ...ITENS[0].jardim!, tendencia: 'DESATUALIZADO' },
+          },
+        ]}
+        jardimSelecionado="J01"
+        onSelecionar={() => {}}
+      />,
+    )
+
+    expect(screen.getByText('Sensor sem dados recentes')).toBeInTheDocument()
+  })
+
   it('trata jardim sem leituras e tendência desconhecida sem quebrar', () => {
     render(
       <RedeJardins

@@ -50,9 +50,11 @@ function corDestaqueDoGrafico(cor: string | undefined, escuro: boolean): string 
 function StatusConexao({
   conectado,
   verificando,
+  sensorDesatualizado,
 }: {
   conectado: boolean
   verificando: boolean
+  sensorDesatualizado: boolean
 }) {
   const rotulo = verificando
     ? 'Verificando conexão…'
@@ -67,16 +69,27 @@ function StatusConexao({
       : 'text-[#9a3412] dark:text-[#fdba74]'
 
   return (
-    <span
-      className={`inline-flex items-center gap-2 text-xs font-medium ${cor}`}
-      title={
-        conectado
-          ? 'Os dados exibidos vêm da API Java do Jardim Sentinela.'
-          : 'A API não respondeu; os dados de jardins não puderam ser atualizados.'
-      }
-    >
-      <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />
-      {rotulo}
+    <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span
+        className={`inline-flex items-center gap-2 text-xs font-medium ${cor}`}
+        title={
+          conectado
+            ? 'Os dados exibidos vêm da API Java do Jardim Sentinela.'
+            : 'A API não respondeu; os dados de jardins não puderam ser atualizados.'
+        }
+      >
+        <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />
+        {rotulo}
+      </span>
+      {conectado && sensorDesatualizado && (
+        <span
+          role="status"
+          className="inline-flex items-center gap-2 text-xs font-medium text-[#9a3412] dark:text-[#fdba74]"
+        >
+          <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />
+          Sensor sem dados recentes
+        </span>
+      )}
     </span>
   )
 }
@@ -100,7 +113,7 @@ function App() {
     semLeituras,
     refetch,
   } = useJardimData(jardimSelecionado, {
-    intervaloPollingMs: 5000,
+    intervaloPollingMs: 2000,
     limiteHistorico: 100,
   })
 
@@ -209,7 +222,11 @@ function App() {
               </label>
 
               <div className="sm:ml-auto">
-                <StatusConexao conectado={conectado} verificando={verificandoConexao} />
+                <StatusConexao
+                  conectado={conectado}
+                  verificando={verificandoConexao}
+                  sensorDesatualizado={jardim?.tendencia === 'DESATUALIZADO'}
+                />
               </div>
             </div>
 

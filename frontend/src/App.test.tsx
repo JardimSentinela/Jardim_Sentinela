@@ -188,6 +188,25 @@ describe('App — integração com a API', () => {
     ).toBeInTheDocument()
   })
 
+  it('avisa quando a API está acessível mas o sensor parou de enviar', async () => {
+    fetchJardimMock.mockResolvedValue({
+      ...JARDINS.J01,
+      tendencia: 'DESATUALIZADO',
+    })
+
+    render(<App />)
+
+    expect(
+      await screen.findByText(
+        'Sensor sem dados recentes; exibindo a última leitura recebida.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getAllByText('Sensor sem dados recentes').length,
+    ).toBeGreaterThan(0)
+    expect(screen.getByText('Conectado à API Java')).toBeInTheDocument()
+  })
+
   it('mostra erro acionável quando a API está fora do ar', async () => {
     fetchJardimMock.mockRejectedValue(new Error('API fora do ar'))
     fetchHistoricoMock.mockRejectedValue(new Error('API fora do ar'))

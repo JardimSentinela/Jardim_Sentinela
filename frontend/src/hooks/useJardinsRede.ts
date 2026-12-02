@@ -122,14 +122,22 @@ export function useJardinsRede(
 
     void carregar(true)
 
-    const intervalo = globalThis.setInterval(
-      () => {
+    const atualizarSeVisivel = () => {
+      if (document.visibilityState === 'visible') {
         void carregar(false)
-      },
+      }
+    }
+
+    const intervalo = globalThis.setInterval(
+      atualizarSeVisivel,
       Math.max(1000, intervaloPollingMs),
     )
+    document.addEventListener('visibilitychange', atualizarSeVisivel)
 
-    return () => globalThis.clearInterval(intervalo)
+    return () => {
+      globalThis.clearInterval(intervalo)
+      document.removeEventListener('visibilitychange', atualizarSeVisivel)
+    }
   }, [ativo, carregar, intervaloPollingMs])
 
   const refetch = useCallback(async () => {
