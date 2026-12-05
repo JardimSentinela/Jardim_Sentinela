@@ -22,7 +22,6 @@ cd jardim_sentinela
 ```powershell
 cd api-jardim-sentinela
 $env:SPRING_DATASOURCE_URL='jdbc:h2:mem:demo;DB_CLOSE_DELAY=-1'; $env:SPRING_H2_CONSOLE_ENABLED='false'; $env:SPRING_PROFILES_ACTIVE='simulacao'
-$env:JARDIMSENTINELA_TENDENCIA_IDADE_MAXIMA='90s'
 .\mvnw.cmd spring-boot:run
 ```
 Pronto quando aparecer `Started ApiJardimSentinelaApplication`.
@@ -67,7 +66,7 @@ Pare a API (`Ctrl+C`): o dashboard mostra "API indisponível" e mantém o últim
 | Página "Whitelabel Error" | Abriu a API (8080) | Use `localhost:5173` |
 | Dashboard "API indisponível" | API parada | Suba o passo 3 |
 | Serial `HTTP: falha -1` | API parada ou gateway | Confirme o passo 3 |
-| Aviso "sem dados recentes" | Wokwi lento | Mantenha a linha `IDADE_MAXIMA` do passo 3 |
+| Aviso "sem dados recentes" | Simulador parado, ou muito lento (mais de ~100 s entre envios) | Veja se a serial do Wokwi ainda mostra `ENVIO`. O limite se ajusta ao ritmo dos envios (até 5 min) |
 | Build não encontra `secrets.h` | Passo 5.1 não feito | Crie o arquivo |
 | Botão ✓ do PlatformIO cinza | Pasta aberta não é `esp32` | `code esp32` |
 
