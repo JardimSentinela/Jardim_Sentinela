@@ -89,8 +89,8 @@ curl http://localhost:8080/api/jardins/J01
 - `estado`: vem do **último registro elegível que informou estado**, como o dispositivo
   enviou (`NORMAL`, `ENCHENDO`, `TRANSBORDANDO` ou `ALAGADO`). A API **não recalcula**.
   Se o registro mais recente for um evento de T1592 (sem estado), usa-se o estado
-  anterior, **mas só se recebido dentro da idade máxima da tendência** (180 s por padrão;
-  15 s na simulação): um estado antigo nunca aparece como atual quando a sonda para de
+  anterior, **mas só se recebido dentro da idade máxima da tendência** (limite efetivo: no mínimo
+  180 s por padrão, 15 s na simulação, e maior se o sensor envia mais devagar; ver abaixo): um estado antigo nunca aparece como atual quando a sonda para de
   informar. O registro de inicialização (`tipo: "boot"`) nunca fornece estado (nível
   fictício). É `null` se nenhum registro elegível recente trouxe estado. Se o próprio registro
   mais recente traz estado, ele vale como sempre valeu; a defasagem aparece em
@@ -153,6 +153,7 @@ curl http://localhost:8080/api/jardins/J01/tendencia
   "janelaLeituras": 5,
   "toleranciaCm": 1.5,
   "idadeMaximaSegundos": 180,
+  "idadeMaximaConfiguradaSegundos": 180,
   "confiabilidadeCronologia": "NAO_VALIDADA",
   "semTimestampDispositivoNaJanela": false,
   "multiplosSensorId": false,
@@ -168,7 +169,8 @@ curl http://localhost:8080/api/jardins/J01/tendencia
 | `leiturasDescartadas` | Leituras inválidas (nível nulo, `NaN`, infinito, negativo, ou sem nenhuma data) **examinadas** ao montar a janela. Não é o total de inválidas no banco |
 | `janelaLeituras` | Tamanho da janela (5) |
 | `toleranciaCm` | Tolerância usada, em cm. Vem da configuração do backend, **não** da requisição |
-| `idadeMaximaSegundos` | Idade máxima usada para `DESATUALIZADO`, em segundos (180 por padrão). Vem da configuração. PROVISÓRIO |
+| `idadeMaximaSegundos` | Limite **efetivo** usado para `DESATUALIZADO`, em segundos: o maior entre o configurado e 3 × o intervalo mediano entre recepções, com teto de 5 min. Em ritmo normal é 180 (15 na simulação). PROVISÓRIO |
+| `idadeMaximaConfiguradaSegundos` | Limite configurado (o piso), em segundos (180 por padrão; 15 na simulação). Vem da configuração |
 | `confiabilidadeCronologia` | Sempre `"NAO_VALIDADA"` neste MVP (ver avisos) |
 | `semTimestampDispositivoNaJanela` | `true` se alguma leitura da janela não tem `timestampDispositivo` (vale o `recebidoEm`). Sinal informativo |
 | `multiplosSensorId` | `true` se a janela mistura mais de um `sensorId`. Sinal informativo |
@@ -199,8 +201,9 @@ inválidas, responde 200 (`INSUFICIENTE`).
   dentro da tolerância. O nível pode ter oscilado bastante no meio (`10 → 15 → 10`
   é `ESTAVEL`).
 - **Valores PROVISÓRIOS** (ver `docs/decisoes-tecnicas.md` §5.2): a janela (5), a tolerância
-  (1,5 cm) e a idade máxima (180 s = 3 vezes o snapshot de 60 s do hardware; 15 s na
-  simulação, com snapshot de 5 s). **Não estão calibrados com dados de campo.**
+  (1,5 cm) e a idade máxima (piso de 180 s = 3 vezes o snapshot de 60 s do hardware; 15 s na
+  simulação, com snapshot de 5 s; sobe até 5 min se o sensor envia mais devagar, ver
+  `docs/tendencia-nivel.md` seção 10). **Não estão calibrados com dados de campo.**
 - `ultimaRecepcaoEm` mede o silêncio do dispositivo (quando a API **recebeu**), não a idade
   real da medição: uma retransmissão de leituras antigas tem `ultimaRecepcaoEm` recente.
   `null` quer dizer "atualidade desconhecida" (nenhuma leitura válida com `recebidoEm`):
@@ -218,7 +221,7 @@ inválidas, responde 200 (`INSUFICIENTE`).
 
 **Configuração** (sem alterar código; `application.properties`):
 `jardimsentinela.tendencia.tolerancia-cm` (padrão `1.5`),
-`jardimsentinela.tendencia.idade-maxima` (padrão `180s`; o perfil `simulacao`, com
+`jardimsentinela.tendencia.idade-maxima` (piso; padrão `180s`; o perfil `simulacao`, com
 `spring.profiles.active=simulacao`, usa `15s`) e
 `jardimsentinela.tendencia.tamanho-pagina` (padrão `50`; só muda o número de consultas,
 não o resultado).

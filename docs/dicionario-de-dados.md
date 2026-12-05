@@ -103,7 +103,8 @@ dados de campo.
 | `leiturasDescartadas`             | inteiro      | Leituras inválidas **examinadas** (não o total no banco)     |
 | `janelaLeituras`                  | inteiro      | Tamanho da janela (5)                                        |
 | `toleranciaCm`                    | decimal (cm) | Tolerância usada (configuração do backend)                   |
-| `idadeMaximaSegundos`             | inteiro (s)  | Idade máxima usada para `DESATUALIZADO` (180 por padrão; 15 na simulação). PROVISÓRIO |
+| `idadeMaximaSegundos`             | inteiro (s)  | Limite **efetivo** para `DESATUALIZADO`: maior entre o configurado e 3 × o intervalo mediano entre recepções, teto de 5 min (180 por padrão; 15 na simulação, em ritmo normal). PROVISÓRIO |
+| `idadeMaximaConfiguradaSegundos`  | inteiro (s)  | Limite configurado (piso): 180 por padrão; 15 na simulação |
 | `confiabilidadeCronologia`        | string       | Sempre `"NAO_VALIDADA"` no MVP                               |
 | `semTimestampDispositivoNaJanela` | booleano     | Alguma leitura da janela não tem `timestampDispositivo`; sinal informativo |
 | `multiplosSensorId`               | booleano     | Mais de um `sensorId` na janela; sinal informativo           |
