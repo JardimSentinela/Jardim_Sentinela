@@ -60,6 +60,8 @@ Armazenamento
 Dashboard / análise de dados
 ```
 
+**Como executar:** veja [docs/COMO-EXECUTAR.md](docs/COMO-EXECUTAR.md).
+
 ## Versão congelada
 
 A candidata de homologação é a **`v0.1.0-rc.20261127`** (27/11/2026). O que entra nela, o que ficou de fora e as limitações conhecidas estão em [`docs/congelamento-2026-11-27.md`](docs/congelamento-2026-11-27.md).
