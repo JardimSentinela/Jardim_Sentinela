@@ -50,7 +50,7 @@ consecutivas e retorna resultado consistente.
 | D9 | Série (F1) | Uma série por jardim, todas as leituras, sem tendência por sensor |
 | D10 | Leitura válida | `nivelCm` não nulo, finito e `>= 0`, **e** com alguma referência temporal (`timestampDispositivo` ou `recebidoEm`); inválidas são descartadas e contadas |
 | D11 | Histórico insuficiente | Menos de 5 leituras válidas → `INSUFICIENTE` (HTTP 200); 404 só sem nenhuma leitura |
-| D12 | Idade | Limite PROVISÓRIO: piso configurado de **180 s** (3 vezes o snapshot de 60 s; 15 s na simulação) que **sobe** para 3 × o intervalo mediano entre recepções observado, com teto de 5 min (limite adaptativo, 2026-12), sobre `recebidoEm`; exatamente o limite ainda é atual |
+| D12 | Idade | Limite PROVISÓRIO: piso configurado de **180 s** (3 vezes o snapshot de 60 s; 15 s na simulação) que **sobe** para 3 × o intervalo mediano entre recepções de **snapshots**, com teto de 5 min (limite adaptativo, 2026-12), sobre `recebidoEm`; exatamente o limite ainda é atual |
 | D13 | Endpoint | `GET /api/jardins/{id}/tendencia`, DTO próprio (planejado) |
 | D14 | Fonte dos dados (P3) | Consulta nova só para a SW-14 (exclui `boot`); a ordenação de SW-06 e SW-07 foi alinhada pela SW-11 |
 | D15 | Testes | Séries construídas à mão; simulador só para observação e regressão; **TDD (RED → GREEN → REFACTOR) obrigatório** |
@@ -355,12 +355,16 @@ tratamento.
   só do simulador) e passou a 3 vezes o snapshot: 180 s no hardware (snapshot de 60 s) e
   15 s na simulação (snapshot de 5 s).
 - **Limite adaptativo (2026-12, PROVISÓRIO):** o valor configurado é um **piso**. O limite
-  efetivo é o maior entre o piso e `3 × mediana` dos intervalos entre os `recebidoEm` das
-  últimas 5 leituras válidas, limitado a **5 min** (se o piso for maior que 5 min, vale o
+  efetivo é o maior entre o piso e `3 × mediana` dos intervalos entre os `recebidoEm` dos
+  últimos 5 **snapshots** (`tipo` `snapshot` ou ausente), limitado a **5 min** (se o piso for maior que 5 min, vale o
   piso). Motivo: com o Wokwi a 23–78% da velocidade, o intervalo real passava do piso de
   15 s e o dashboard mostrava "sem dados recentes" sem o sensor ter parado. A **mediana**
   (e não a média) ignora rajadas de reenvio depois de uma queda, que chegam em milissegundos.
-  Com menos de 3 recepções com data, vale o piso. O limite nunca fica abaixo do piso, então
+  Só os snapshots medem o ritmo porque eventos de limiar chegam em rajada (milissegundos
+  entre si): logo depois de mexer na sonda, eles dominam as últimas leituras, derrubam a
+  mediana para zero e o limite voltava ao piso, com aviso falso (observado no Wokwi, 2026-12-05).
+  A última recepção, que decide se há dado recente, continua contando qualquer leitura válida:
+  um evento recebido prova que o sensor está vivo. Com menos de 3 recepções de snapshot, vale o piso. O limite nunca fica abaixo do piso, então
   em ritmo normal nada muda.
   - **Alcance:** com o teto de 5 min, o fator 3 só vale até um intervalo mediano de ~100 s;
     acima disso a margem diminui (150 s = 2×; 200 s = 1,5×) e, acima de 300 s, volta o

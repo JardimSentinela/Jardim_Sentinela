@@ -61,10 +61,14 @@ public class TendenciaService {
             return Optional.empty();
         }
         List<LeituraNivel> historico = lerHistoricoNecessario(jardimId);
+        List<Instant> recepcoesDeSnapshot = leituraRepository.findRecepcoesDeSnapshot(
+                jardimId, PageRequest.of(0, CalculadoraTendencia.TAMANHO_JANELA));
         Instant agora = relogio.instant();
         ResultadoTendencia resultado = CalculadoraTendencia.calcular(
-                historico, propriedades.toleranciaCm(), propriedades.idadeMaxima(), agora);
-        Duration efetiva = CalculadoraTendencia.idadeEfetivaDe(historico, propriedades.idadeMaxima());
+                historico, propriedades.toleranciaCm(), propriedades.idadeMaxima(), agora,
+                recepcoesDeSnapshot);
+        Duration efetiva = CalculadoraTendencia.idadeEfetivaDe(
+                historico, propriedades.idadeMaxima(), recepcoesDeSnapshot);
         return Optional.of(new TendenciaComLimite(
                 TendenciaResponse.de(jardimId, resultado, propriedades.toleranciaCm(),
                         efetiva.toSeconds(), propriedades.idadeMaxima().toSeconds()),

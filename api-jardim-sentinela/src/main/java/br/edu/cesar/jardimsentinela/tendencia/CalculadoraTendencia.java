@@ -69,15 +69,24 @@ public final class CalculadoraTendencia {
                 : leitura.recebidoEm();
     }
 
+    /** Sem recepções de snapshot: o ritmo do limite adaptativo vem das próprias leituras válidas. */
+    public static ResultadoTendencia calcular(List<LeituraNivel> leituras, double toleranciaCm,
+            Duration idadeMaxima, Instant agora) {
+        return calcular(leituras, toleranciaCm, idadeMaxima, agora, null);
+    }
+
     /**
      * @param leituras     leituras do jardim, em qualquer ordem; a calculadora ordena.
      * @param toleranciaCm D3: tolerância absoluta em cm; finita e não negativa.
      * @param idadeMaxima  D12: idade máxima da última recepção; não negativa.
      * @param agora        instante de referência para a idade (relógio injetado).
+     * @param recepcoesDeSnapshot instantes de recepção dos snapshots recentes (o batimento
+     *                     periódico do dispositivo), usados só para medir o ritmo do limite
+     *                     adaptativo (D12). {@code null}: o ritmo sai das leituras válidas.
      * @throws IllegalArgumentException se a tolerância ou o limite de idade forem inválidos.
      */
     public static ResultadoTendencia calcular(List<LeituraNivel> leituras, double toleranciaCm,
-            Duration idadeMaxima, Instant agora) {
+            Duration idadeMaxima, Instant agora, List<Instant> recepcoesDeSnapshot) {
         if (!Double.isFinite(toleranciaCm) || toleranciaCm < 0) {
             throw new IllegalArgumentException(
                     "A tolerância deve ser finita e não negativa: " + toleranciaCm);
@@ -110,7 +119,8 @@ public final class CalculadoraTendencia {
             return new ResultadoTendencia(Tendencia.INSUFICIENTE, validas.size(), descartadas,
                     semTimestamp, multiplosSensores, ultimaRecepcao);
         }
-        if (estaDesatualizado(ultimaRecepcao, idadeEfetiva(validas, idadeMaxima), agora)) {
+        if (estaDesatualizado(ultimaRecepcao,
+                idadeEfetiva(validas, recepcoesDeSnapshot, idadeMaxima), agora)) {
             return new ResultadoTendencia(Tendencia.DESATUALIZADO, TAMANHO_JANELA, descartadas,
                     semTimestamp, multiplosSensores, ultimaRecepcao);
         }
@@ -232,37 +242,60 @@ public final class CalculadoraTendencia {
      * D12 (limite adaptativo): o limite configurado é um PISO. Se o sensor está enviando
      * mais devagar do que o configurado previa (simulador lento, rede ou rádio com
      * atrasos), o limite sobe para {@link #FATOR_CADENCIA} vezes o intervalo MEDIANO
-     * observado entre as recepções das últimas N leituras válidas, limitado a
-     * {@link #TETO_IDADE_ADAPTATIVA}. Assim um ritmo mais lento que o esperado não vira
-     * alarme falso de "sem dados recentes".
+     * observado entre as recepções recentes, limitado a {@link #TETO_IDADE_ADAPTATIVA}.
+     * Assim um ritmo mais lento que o esperado não vira alarme falso de "sem dados recentes".
      *
-     * A mediana (e não a média) ignora rajadas: depois de uma queda, o firmware reenvia
-     * o acúmulo em intervalos de milissegundos, e isso não deve derrubar o limite. Com
-     * menos de dois intervalos mensuráveis não há cadência a observar, e vale o piso.
+     * O ritmo é medido pelos SNAPSHOTS (batimento periódico do dispositivo), não por todas as
+     * leituras: eventos de limiar chegam em rajada, a milissegundos uns dos outros, e
+     * derrubariam a mediana para zero logo depois de alguém mexer na sonda. A última
+     * RECEPÇÃO (que decide se está desatualizado) continua contando qualquer leitura válida.
      *
-     * @param validas      leituras válidas, em ordem cronológica crescente.
-     * @param idadeMaxima  limite configurado (piso).
+     * A mediana (e não a média) também ignora rajadas de reenvio depois de uma queda. Com
+     * menos de 3 recepções não há cadência a observar, e vale o piso.
+     *
+     * @param validas              leituras válidas, em ordem cronológica crescente.
+     * @param recepcoesDeSnapshot  recepções de snapshot recentes, em qualquer ordem, ou
+     *                             {@code null} para medir o ritmo pelas leituras válidas.
+     * @param idadeMaxima          limite configurado (piso).
      */
+    static Duration idadeEfetiva(List<LeituraNivel> validas, List<Instant> recepcoesDeSnapshot,
+            Duration idadeMaxima) {
+        if (recepcoesDeSnapshot != null) {
+            return idadeEfetivaPorRecepcoes(recepcoesDeSnapshot, idadeMaxima);
+        }
+        return idadeEfetiva(validas, idadeMaxima);
+    }
+
+    /** Ritmo medido pelas últimas N leituras válidas (sem informação de tipo). */
+    static Duration idadeEfetiva(List<LeituraNivel> validas, Duration idadeMaxima) {
+        List<LeituraNivel> recentes = validas.subList(
+                Math.max(0, validas.size() - TAMANHO_JANELA), validas.size());
+        return idadeEfetivaPorRecepcoes(
+                recentes.stream().map(LeituraNivel::recebidoEm).toList(), idadeMaxima);
+    }
+
     /**
      * Mesmo limite efetivo que {@link #calcular} usa, a partir do histórico bruto (válidas e
      * inválidas, em qualquer ordem). Existe para o serviço informar o limite que de fato
      * decidiu o estado, sem duplicar a regra.
      */
-    public static Duration idadeEfetivaDe(List<LeituraNivel> leituras, Duration idadeMaxima) {
+    public static Duration idadeEfetivaDe(List<LeituraNivel> leituras, Duration idadeMaxima,
+            List<Instant> recepcoesDeSnapshot) {
         List<LeituraNivel> validas = new ArrayList<>(leituras.stream()
                 .filter(CalculadoraTendencia::ehValida).toList());
         validas.sort(ORDEM_CRONOLOGICA);
-        return validas.size() < TAMANHO_JANELA ? idadeMaxima : idadeEfetiva(validas, idadeMaxima);
+        return validas.size() < TAMANHO_JANELA
+                ? idadeMaxima
+                : idadeEfetiva(validas, recepcoesDeSnapshot, idadeMaxima);
     }
 
-    static Duration idadeEfetiva(List<LeituraNivel> validas, Duration idadeMaxima) {
-        List<LeituraNivel> recentes = validas.subList(
-                Math.max(0, validas.size() - TAMANHO_JANELA), validas.size());
-        List<Instant> recepcoes = recentes.stream()
-                .map(LeituraNivel::recebidoEm)
+    private static Duration idadeEfetivaPorRecepcoes(List<Instant> candidatas, Duration idadeMaxima) {
+        List<Instant> ordenadas = candidatas.stream()
                 .filter(Objects::nonNull)
                 .sorted()
                 .toList();
+        List<Instant> recepcoes = ordenadas.subList(
+                Math.max(0, ordenadas.size() - TAMANHO_JANELA), ordenadas.size());
         if (recepcoes.size() < 3) {
             return idadeMaxima;
         }

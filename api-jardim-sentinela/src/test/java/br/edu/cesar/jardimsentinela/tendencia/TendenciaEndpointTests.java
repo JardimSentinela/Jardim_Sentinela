@@ -154,6 +154,31 @@ class TendenciaEndpointTests {
                 .andExpect(jsonPath("$.tendencia").value("DESATUALIZADO"));
     }
 
+    @Test
+    void rajadaDeEventosNaoDerrubaOLimiteQuandoOsSnapshotsSaoLentos() throws Exception {
+        // 5 snapshots a cada 100 s e, depois, uma rajada de 6 eventos em milissegundos (alguém
+        // mexeu na sonda). A janela de tendência fica só com eventos (mediana ~0), mas o ritmo
+        // vem dos snapshots: limite 3 x 100 = 300 s. Pelas leituras da janela o limite seria o
+        // piso (180 s) e, 200 s depois da rajada, apareceria "sem dados recentes" com o
+        // sensor funcionando.
+        for (int i = 0; i < 5; i++) {
+            Instant t = T0.plusSeconds(i * 100L);
+            repository.save(new Leitura("J01", "jardim", 10.0 + i, 100, t, t,
+                    null, null, null, "snapshot", "AAAA0001", (long) i));
+        }
+        for (int i = 0; i < 6; i++) {
+            Instant t = T0.plusSeconds(430).plusMillis(i * 10L);
+            repository.save(new Leitura("J01", "sensor-04", 20.0 + i * 15, 100, t, t,
+                    null, null, null, "evento", "AAAA0001", 10L + i));
+        }
+        relogio.definir(T0.plusSeconds(430 + 200));
+
+        tendencia().andExpect(status().isOk())
+                .andExpect(jsonPath("$.tendencia").value(not("DESATUALIZADO")))
+                .andExpect(jsonPath("$.idadeMaximaSegundos").value(300))
+                .andExpect(jsonPath("$.idadeMaximaConfiguradaSegundos").value(180));
+    }
+
     // ---- 404 e formato ----
 
     @Test

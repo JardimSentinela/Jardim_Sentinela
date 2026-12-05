@@ -77,8 +77,8 @@ class CalculadoraTendenciaCadenciaTest {
 
     @Test
     void idadeEfetivaDeIgnoraInvalidasEUsaPisoComPoucasValidas() {
-        assertEquals(PISO, CalculadoraTendencia.idadeEfetivaDe(cincoACada(40).subList(0, 4), PISO));
-        assertEquals(Duration.ofSeconds(120), CalculadoraTendencia.idadeEfetivaDe(cincoACada(40), PISO));
+        assertEquals(PISO, CalculadoraTendencia.idadeEfetivaDe(cincoACada(40).subList(0, 4), PISO, null));
+        assertEquals(Duration.ofSeconds(120), CalculadoraTendencia.idadeEfetivaDe(cincoACada(40), PISO, null));
     }
 
     @Test
@@ -98,5 +98,56 @@ class CalculadoraTendenciaCadenciaTest {
         // a primeira (lenta) fica fora da janela; as cinco ultimas sao a cada 5 s
         assertEquals(PISO,
                 CalculadoraTendencia.idadeEfetiva(recebidasEm(0, 1000, 1005, 1010, 1015, 1020), PISO));
+    }
+
+    // ---- ritmo medido pelos snapshots, não pelas rajadas de eventos ----
+
+    private static List<Instant> snapshotsACada(long passo) {
+        List<Instant> r = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            r.add(T0.plusSeconds(i * passo));
+        }
+        return r;
+    }
+
+    @Test
+    void ritmoDosSnapshotsManda() {
+        assertEquals(Duration.ofSeconds(90),
+                CalculadoraTendencia.idadeEfetiva(List.of(), snapshotsACada(30), PISO));
+    }
+
+    @Test
+    void rajadaDeEventosNaJanelaNaoDerrubaOLimiteQuandoHaSnapshots() {
+        // As 5 leituras mais recentes são eventos em rajada (mediana ~0), mas os snapshots
+        // chegam a cada 30 s: o limite é 3 x 30 s, não o piso.
+        List<LeituraNivel> rajada = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            Instant t = T0.plusSeconds(130).plusMillis(i * 10L);
+            rajada.add(new LeituraNivel(10.0 + i, t, t, "sensor-04"));
+        }
+        assertEquals(PISO, CalculadoraTendencia.idadeEfetiva(rajada, PISO));   // sem snapshots: piso
+        assertEquals(Duration.ofSeconds(90),
+                CalculadoraTendencia.idadeEfetivaDe(rajada, PISO, snapshotsACada(30)));
+    }
+
+    @Test
+    void snapshotsInsuficientesValeOPiso() {
+        assertEquals(PISO, CalculadoraTendencia.idadeEfetiva(List.of(), snapshotsACada(30).subList(0, 2), PISO));
+        assertEquals(PISO, CalculadoraTendencia.idadeEfetiva(List.of(), List.of(), PISO));
+    }
+
+    @Test
+    void snapshotsEmRajadaDeReenvioValemOPiso() {
+        List<Instant> backfill = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            backfill.add(T0.plusMillis(i * 10L));
+        }
+        assertEquals(PISO, CalculadoraTendencia.idadeEfetiva(List.of(), backfill, PISO));
+    }
+
+    @Test
+    void snapshotsTambemRespeitamOTetoDeCincoMinutos() {
+        assertEquals(Duration.ofMinutes(5),
+                CalculadoraTendencia.idadeEfetiva(List.of(), snapshotsACada(500), PISO));
     }
 }

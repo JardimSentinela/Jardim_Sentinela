@@ -77,6 +77,16 @@ public interface LeituraRepository extends JpaRepository<Leitura, Long> {
     @Query("select l.jardimId, count(l) from Leitura l group by l.jardimId")
     List<Object[]> contarLeiturasPorJardim();
 
+    /**
+     * D12 (limite adaptativo): instantes de recepção dos snapshots mais recentes do jardim
+     * (tipo {@code snapshot} ou sem tipo, como o simulador). Mede o batimento periódico do
+     * dispositivo; eventos de limiar chegam em rajada e ficam de fora. O boot também.
+     */
+    @Query("select l.recebidoEm from Leitura l where l.jardimId = :jardimId "
+            + "and l.recebidoEm is not null and (l.tipo is null or l.tipo = 'snapshot') "
+            + "order by l.recebidoEm desc")
+    List<Instant> findRecepcoesDeSnapshot(@Param("jardimId") String jardimId, Pageable pageable);
+
     boolean existsByJardimId(String jardimId);
 
     long countByJardimId(String jardimId);

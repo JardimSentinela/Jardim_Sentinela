@@ -172,7 +172,7 @@ nem alerta oficial; o padrão nunca é contínuo, para ser distinto de qualquer 
   o `boot` fica fora; configurável por `jardimsentinela.tendencia.*`. As decisões D1 a D15 da API,
   com a justificativa de N = 5 e T = 1,5 cm, estão em `docs/tendencia-nivel.md`.
 - **Limite adaptativo (2026-12, PROVISÓRIO):** a API trata a idade máxima como piso e a eleva para
-  3 × o intervalo mediano entre recepções (últimas 5 leituras válidas), com teto de 5 min.
+  3 × o intervalo mediano entre recepções dos últimos 5 snapshots (eventos em rajada não medem o ritmo), com teto de 5 min.
   Motivo: o Wokwi roda a 23–78% da velocidade e o limite fixo de 15 s da simulação gerava "sem dados
   recentes" falso. O fator 3 vem da regra anterior; **o teto de 5 min é escolha de projeto, sem
   medição de hardware real**, e cobre bem até ~100 s entre envios. Custo: parada real detectada
