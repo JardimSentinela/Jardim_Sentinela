@@ -50,7 +50,7 @@ consecutivas e retorna resultado consistente.
 | D9 | Série (F1) | Uma série por jardim, todas as leituras, sem tendência por sensor |
 | D10 | Leitura válida | `nivelCm` não nulo, finito e `>= 0`, **e** com alguma referência temporal (`timestampDispositivo` ou `recebidoEm`); inválidas são descartadas e contadas |
 | D11 | Histórico insuficiente | Menos de 5 leituras válidas → `INSUFICIENTE` (HTTP 200); 404 só sem nenhuma leitura |
-| D12 | Idade | Limite PROVISÓRIO de **180 s** (3 vezes o snapshot de 60 s; 15 s na simulação), configurável, sobre `recebidoEm`; exatamente o limite ainda é atual |
+| D12 | Idade | Limite PROVISÓRIO: piso configurado de **180 s** (3 vezes o snapshot de 60 s; 15 s na simulação) que **sobe** para 3 × o intervalo mediano entre recepções observado, com teto de 5 min (limite adaptativo, 2026-12), sobre `recebidoEm`; exatamente o limite ainda é atual |
 | D13 | Endpoint | `GET /api/jardins/{id}/tendencia`, DTO próprio (planejado) |
 | D14 | Fonte dos dados (P3) | Consulta nova só para a SW-14 (exclui `boot`); a ordenação de SW-06 e SW-07 foi alinhada pela SW-11 |
 | D15 | Testes | Séries construídas à mão; simulador só para observação e regressão; **TDD (RED → GREEN → REFACTOR) obrigatório** |
@@ -106,7 +106,7 @@ enum, dois usos da tolerância e muito mais casos de teste.
 |---|---|---|---|
 | Janela N | 5 leituras | constante `CalculadoraTendencia.TAMANHO_JANELA` | **implementado** |
 | Tolerância | 1,5 cm | propriedade `jardimsentinela.tendencia.tolerancia-cm`; recebida como argumento pela função pura | **implementado** (valor negativo, `NaN` ou infinito impedem a inicialização) |
-| Idade máxima | 180 s (15 s no perfil `simulacao`) | propriedade `jardimsentinela.tendencia.idade-maxima` (formatos `180s`, `PT3M`); recebida como argumento pela função pura, junto com o "agora" | **implementado** (valor negativo impede a inicialização) |
+| Idade máxima (piso) | 180 s (15 s no perfil `simulacao`) | propriedade `jardimsentinela.tendencia.idade-maxima` (formatos `180s`, `PT3M`); recebida como argumento pela função pura, junto com o "agora" | **implementado** (valor negativo impede a inicialização) |
 | Tamanho da página | 50 leituras | propriedade `jardimsentinela.tendencia.tamanho-pagina` | **implementado**; só muda o número de consultas, não o resultado |
 
 As propriedades seguem o padrão `jardimsentinela.*` do `application.properties` e são
@@ -354,6 +354,23 @@ tratamento.
 - Atualização (2026-11-19, decisões técnicas §5.2): o limite deixou de ser 30 s (proposta
   só do simulador) e passou a 3 vezes o snapshot: 180 s no hardware (snapshot de 60 s) e
   15 s na simulação (snapshot de 5 s).
+- **Limite adaptativo (2026-12, PROVISÓRIO):** o valor configurado é um **piso**. O limite
+  efetivo é o maior entre o piso e `3 × mediana` dos intervalos entre os `recebidoEm` das
+  últimas 5 leituras válidas, limitado a **5 min** (se o piso for maior que 5 min, vale o
+  piso). Motivo: com o Wokwi a 23–78% da velocidade, o intervalo real passava do piso de
+  15 s e o dashboard mostrava "sem dados recentes" sem o sensor ter parado. A **mediana**
+  (e não a média) ignora rajadas de reenvio depois de uma queda, que chegam em milissegundos.
+  Com menos de 3 recepções com data, vale o piso. O limite nunca fica abaixo do piso, então
+  em ritmo normal nada muda.
+  - **Alcance:** com o teto de 5 min, o fator 3 só vale até um intervalo mediano de ~100 s;
+    acima disso a margem diminui (150 s = 2×; 200 s = 1,5×) e, acima de 300 s, volta o
+    alarme falso entre envios normais.
+  - **Custo:** um sensor que parou só é declarado parado depois de 3 × o seu próprio ritmo
+    (até 5 min). Um sensor que desacelera aos poucos atrasa o aviso até o teto.
+  - **Sem validação de campo:** o fator 3 vem da regra anterior; o teto de 5 min é escolha
+    de projeto, não medida. Rever com dados do hardware real.
+  - O estado de reserva de `GET /api/jardins/{id}` e `GET /api/jardins` usa o mesmo limite
+    efetivo, para o card e a tendência não divergirem.
 
 ---
 
@@ -391,7 +408,7 @@ tratamento.
 **Fora do MVP:** `variacaoLiquidaCm`. Com empates ela seria uma faixa e confundiria o
 dashboard. A tolerância vem da configuração, **não** da requisição.
 
-### Exemplo (formato real; um teste confere o conjunto exato dos 11 campos)
+### Exemplo (formato real; um teste confere o conjunto exato dos 12 campos)
 
 ```json
 {
@@ -402,12 +419,16 @@ dashboard. A tolerância vem da configuração, **não** da requisição.
   "janelaLeituras": 5,
   "toleranciaCm": 1.5,
   "idadeMaximaSegundos": 180,
+  "idadeMaximaConfiguradaSegundos": 180,
   "confiabilidadeCronologia": "NAO_VALIDADA",
   "semTimestampDispositivoNaJanela": false,
   "multiplosSensorId": false,
   "ultimaRecepcaoEm": "2026-11-17T12:00:09.123Z"
 }
 ```
+
+`idadeMaximaSegundos` é o limite **efetivo** que decidiu o estado (D12, limite adaptativo) e
+`idadeMaximaConfiguradaSegundos` é o piso configurado; são iguais quando o ritmo é o previsto.
 
 **Semântica fechada (Etapa 6):** `leiturasValidas` é a quantidade usada na janela (no
 máximo 5), independentemente de quantas leituras a busca precisou ler; `leiturasDescartadas`
@@ -672,7 +693,7 @@ memória, sem alterar a suíte existente. O relógio dos testes é um `RelogioCo
 | Consulta: ordem pela chave (não pelo `recebidoEm`), filtro por jardim, paginação sem perder nem repetir leituras, grupo empatado atravessando a página | `LeituraRepositoryTendenciaTests` |
 | Serviço: cuidado 1 (empate atravessando o corte em várias páginas, com um caso que uma margem fixa erraria), cuidado 2 (inválidas entre as mais recentes), critério de parada (3 páginas, verificado com spy), retransmissão com snapshot primeiro, sinais, idade com `Clock` | `TendenciaServiceTests` |
 | Propriedade da busca: para 400 históricos sorteados (empates, inválidas, sem timestamp) e páginas de 1, 2, 3, 7 e 50 leituras, o resultado do serviço é igual ao da calculadora sobre o histórico inteiro, sem paginação (tendência, `leiturasValidas` e os dois sinais) | `TendenciaServicePaginacaoTests` |
-| Endpoint: os 6 estados com 200, 404 com o corpo padrão, os 11 campos exatos do JSON, `ultimaRecepcaoEm` nulo serializado como `null`, inválidas, empate e retransmissão por POST, leitura sem timestamp por POST, idade de 180 s com `Clock` | `TendenciaEndpointTests` |
+| Endpoint: os 6 estados com 200, 404 com o corpo padrão, os 12 campos exatos do JSON, `ultimaRecepcaoEm` nulo serializado como `null`, inválidas, empate e retransmissão por POST, leitura sem timestamp por POST, idade de 180 s com `Clock` | `TendenciaEndpointTests` |
 | Configuração: tolerância e idade máxima mudam o resultado sem alterar código | `TendenciaConfiguracaoTests`, `TendenciaPropertiesTests` |
 
 Verificação de força (mutação manual, 3 mutações no serviço e no repositório, todas

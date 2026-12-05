@@ -83,7 +83,7 @@ class TendenciaServiceTests {
         }
 
         assertEquals(
-                new TendenciaResponse("J01", Tendencia.SUBINDO, 5, 0, 5, 1.5, 180, "NAO_VALIDADA",
+                new TendenciaResponse("J01", Tendencia.SUBINDO, 5, 0, 5, 1.5, 180, 180, "NAO_VALIDADA",
                         false, false, T0.plusSeconds(5)),
                 calcular());
     }

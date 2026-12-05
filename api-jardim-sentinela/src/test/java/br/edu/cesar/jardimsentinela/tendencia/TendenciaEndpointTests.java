@@ -134,6 +134,26 @@ class TendenciaEndpointTests {
         tendencia().andExpect(status().isOk()).andExpect(jsonPath("$.tendencia").value("DESATUALIZADO"));
     }
 
+    @Test
+    void ritmoLentoSobeOLimiteEfetivoEEvitaDesatualizadoFalso() throws Exception {
+        // Um envio a cada 100 s (fator 3 = 300 s, no teto). Com o limite fixo de 180 s a
+        // leitura estaria "desatualizada" 250 s depois da última; com o adaptativo, não.
+        for (int i = 0; i < 5; i++) {
+            Instant t = T0.plusSeconds(i * 100L);
+            repository.save(new Leitura("J01", "S01", 10.0 + i, 100, t, t));
+        }
+        relogio.definir(T0.plusSeconds(400 + 250));
+
+        tendencia().andExpect(status().isOk())
+                .andExpect(jsonPath("$.tendencia").value("SUBINDO"))
+                .andExpect(jsonPath("$.idadeMaximaSegundos").value(300))
+                .andExpect(jsonPath("$.idadeMaximaConfiguradaSegundos").value(180));
+
+        relogio.definir(T0.plusSeconds(400 + 301));
+        tendencia().andExpect(status().isOk())
+                .andExpect(jsonPath("$.tendencia").value("DESATUALIZADO"));
+    }
+
     // ---- 404 e formato ----
 
     @Test
@@ -146,12 +166,12 @@ class TendenciaEndpointTests {
     }
 
     @Test
-    void jsonTemExatamenteOsOnzeCampos() throws Exception {
+    void jsonTemExatamenteOsDozeCampos() throws Exception {
         gravarSerie(10, 11, 12, 13, 14);
 
         tendencia().andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.length()").value(11))
+                .andExpect(jsonPath("$.length()").value(12))
                 .andExpect(jsonPath("$.jardimId").value("J01"))
                 .andExpect(jsonPath("$.tendencia").value("SUBINDO"))
                 .andExpect(jsonPath("$.leiturasValidas").value(5))
@@ -159,6 +179,7 @@ class TendenciaEndpointTests {
                 .andExpect(jsonPath("$.janelaLeituras").value(5))
                 .andExpect(jsonPath("$.toleranciaCm").value(1.5))
                 .andExpect(jsonPath("$.idadeMaximaSegundos").value(180))
+                .andExpect(jsonPath("$.idadeMaximaConfiguradaSegundos").value(180))
                 .andExpect(jsonPath("$.confiabilidadeCronologia").value("NAO_VALIDADA"))
                 .andExpect(jsonPath("$.semTimestampDispositivoNaJanela").value(false))
                 .andExpect(jsonPath("$.multiplosSensorId").value(false))
@@ -176,7 +197,7 @@ class TendenciaEndpointTests {
 
         tendencia().andExpect(status().isOk())
                 .andExpect(jsonPath("$.tendencia").value("SUBINDO"))
-                .andExpect(jsonPath("$.length()").value(11))
+                .andExpect(jsonPath("$.length()").value(12))
                 .andExpect(content().string(containsString("\"ultimaRecepcaoEm\":null")));
     }
 

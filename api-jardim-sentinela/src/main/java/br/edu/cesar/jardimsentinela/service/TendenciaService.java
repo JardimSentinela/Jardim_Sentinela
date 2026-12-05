@@ -1,6 +1,7 @@
 package br.edu.cesar.jardimsentinela.service;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,16 +45,30 @@ public class TendenciaService {
      * DESATUALIZADO, INDETERMINADO ou uma tendência.
      */
     public Optional<TendenciaResponse> calcularTendencia(String jardimId) {
+        return calcularComLimite(jardimId).map(TendenciaComLimite::resposta);
+    }
+
+    /** A resposta da tendência junto com o limite de idade efetivo (D12) que a decidiu. */
+    public record TendenciaComLimite(TendenciaResponse resposta, Duration idadeEfetiva) {
+    }
+
+    /**
+     * Igual a {@link #calcularTendencia}, mas devolve também o limite efetivo com precisão
+     * total, para quem precisa aplicar o mesmo limite a outra regra (estado de reserva).
+     */
+    public Optional<TendenciaComLimite> calcularComLimite(String jardimId) {
         if (!leituraRepository.existsByJardimId(jardimId)) {
             return Optional.empty();
         }
+        List<LeituraNivel> historico = lerHistoricoNecessario(jardimId);
+        Instant agora = relogio.instant();
         ResultadoTendencia resultado = CalculadoraTendencia.calcular(
-                lerHistoricoNecessario(jardimId),
-                propriedades.toleranciaCm(),
-                propriedades.idadeMaxima(),
-                relogio.instant());
-        return Optional.of(TendenciaResponse.de(jardimId, resultado, propriedades.toleranciaCm(),
-                propriedades.idadeMaxima().toSeconds()));
+                historico, propriedades.toleranciaCm(), propriedades.idadeMaxima(), agora);
+        Duration efetiva = CalculadoraTendencia.idadeEfetivaDe(historico, propriedades.idadeMaxima());
+        return Optional.of(new TendenciaComLimite(
+                TendenciaResponse.de(jardimId, resultado, propriedades.toleranciaCm(),
+                        efetiva.toSeconds(), propriedades.idadeMaxima().toSeconds()),
+                efetiva));
     }
 
     /**

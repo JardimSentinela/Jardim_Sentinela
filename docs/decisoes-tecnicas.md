@@ -157,7 +157,7 @@ nem alerta oficial; o padrão nunca é contínuo, para ser distinto de qualquer 
 | Janela | **5** leituras válidas (4 intervalos) | constante do código; leitura válida = nível finito e `>= 0` |
 | Variação | `última − primeira` da janela | |
 | Tolerância | **1,5 cm** | `\|variação\| <= 1,5` é `ESTAVEL` (limite inclusivo) |
-| Idade máxima | **3 × o intervalo de snapshot** | 180 s no hardware (snapshot de 60 s); 15 s na simulação (snapshot de 5 s). Idade igual ao máximo **não** é velha |
+| Idade máxima | **piso: 3 × o intervalo de snapshot** | 180 s no hardware (snapshot de 60 s); 15 s na simulação (snapshot de 5 s). Idade igual ao máximo **não** é velha. É um **piso**: o limite efetivo sobe para 3 × a mediana dos intervalos observados, com teto de **5 min** (abaixo) |
 | Precedência | `INSUFICIENTE` → `DESATUALIZADO` → `INDETERMINADO` → direção | |
 
 - A tendência usa **só leituras de snapshot** (intervalo regular), não cada leitura da sonda (que lê
@@ -171,6 +171,13 @@ nem alerta oficial; o padrão nunca é contínuo, para ser distinto de qualquer 
   cronologia do §6.2; a idade conta desde a última **recepção** (`recebidoEm`), não desde a medição;
   o `boot` fica fora; configurável por `jardimsentinela.tendencia.*`. As decisões D1 a D15 da API,
   com a justificativa de N = 5 e T = 1,5 cm, estão em `docs/tendencia-nivel.md`.
+- **Limite adaptativo (2026-12, PROVISÓRIO):** a API trata a idade máxima como piso e a eleva para
+  3 × o intervalo mediano entre recepções (últimas 5 leituras válidas), com teto de 5 min.
+  Motivo: o Wokwi roda a 23–78% da velocidade e o limite fixo de 15 s da simulação gerava "sem dados
+  recentes" falso. O fator 3 vem da regra anterior; **o teto de 5 min é escolha de projeto, sem
+  medição de hardware real**, e cobre bem até ~100 s entre envios. Custo: parada real detectada
+  só após 3 × o ritmo do sensor (até 5 min). Rever com dados de campo. O firmware (`tendencia_local.h`)
+  não foi alterado. Detalhes em `docs/tendencia-nivel.md`, seção 10.
 - **Divergência de relógio (ponto em aberto):** o firmware mede a idade com `tMs`, a API com
   `recebidoEm`. O grupo ainda não decidiu se o firmware deve usar o `timestamp` absoluto quando o
   relógio for válido (relatório da Tarefa C, §5.2, item 2).
