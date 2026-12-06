@@ -295,6 +295,11 @@ Erro de validação (campo ausente/inválido):
 }
 ```
 
+O campo `campos[].campo` traz sempre o nome **interno** (`jardimId`, `sensorId`, `nivelCm`), mesmo
+que o payload tenha usado os nomes do firmware (`idJardim`, `idSensor`, `nivelAgua`): por exemplo,
+um `idSensor` em branco volta como `sensorId`. Os dois nomes valem na entrada; o nome oficial ainda
+não está fechado (`docs/contrato-telemetria.md`, 3.1). Ver A.10 em `docs/decisoes-tecnicas.md`.
+
 Jardim sem nenhuma leitura (`GET /api/jardins/{id}`,
 `GET /api/jardins/{id}/leituras` e `GET /api/jardins/{id}/tendencia`), **404**:
 

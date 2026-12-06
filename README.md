@@ -64,7 +64,7 @@ Dashboard / análise de dados
 
 ## Versão congelada
 
-A candidata de homologação é a **`v0.1.0-rc.20261127`** (27/11/2026). As limitações conhecidas estão em [`docs/validacao-falhas-recuperacao.md`](docs/validacao-falhas-recuperacao.md) (seção 6) e em [`docs/tendencia-nivel.md`](docs/tendencia-nivel.md).
+A candidata de homologação é a **`v0.1.0-rc.2`**. A tag é criada na `main`, depois da integração da `develop`. As limitações conhecidas estão em [`docs/validacao-falhas-recuperacao.md`](docs/validacao-falhas-recuperacao.md) (seção 6) e em [`docs/tendencia-nivel.md`](docs/tendencia-nivel.md).
 
 ## Testes e integração contínua
 

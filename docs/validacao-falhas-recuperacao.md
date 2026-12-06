@@ -216,6 +216,10 @@ Os resultados acima são do commit `7e2fd76`. A correção da âncora móvel e o
   (A.5); **a chave por timestamp** tem resolução de 1 s para origens sem `bootId` (A.6).
 - **Wi-Fi que cai e volta**, **NTP/`Date`** e **o build para o ESP32** não têm teste automatizado.
 - **Hardware real** nunca foi usado (e não se aplica à apresentação).
+- **"Última atualização" do card atrasada no Wokwi lento:** vem do relógio do dispositivo, que anda
+  mais devagar que o real (A.9 de `docs/decisoes-tecnicas.md`). Os dados estão em dia; só a hora mostrada fica atrás.
+- **Mensagens de validação 400** citam os nomes internos (`jardimId`, `sensorId`, `nivelCm`), mesmo
+  quando o payload usou `idJardim`/`idSensor`/`nivelAgua` (A.10).
 - O **ramo de rádio** (`#else` de `drenagem.cpp`) nunca é compilado.
 
 ---
