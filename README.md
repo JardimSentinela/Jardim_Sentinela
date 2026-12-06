@@ -64,7 +64,7 @@ Dashboard / análise de dados
 
 ## Versão congelada
 
-A candidata de homologação é a **`v0.1.0-rc.20261127`** (27/11/2026). O que entra nela, o que ficou de fora e as limitações conhecidas estão em [`docs/congelamento-2026-11-27.md`](docs/congelamento-2026-11-27.md).
+A candidata de homologação é a **`v0.1.0-rc.20261127`** (27/11/2026). As limitações conhecidas estão em [`docs/validacao-falhas-recuperacao.md`](docs/validacao-falhas-recuperacao.md) (seção 6) e em [`docs/tendencia-nivel.md`](docs/tendencia-nivel.md).
 
 ## Testes e integração contínua
 

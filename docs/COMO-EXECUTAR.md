@@ -67,8 +67,9 @@ Pare a API (`Ctrl+C`): o dashboard mostra "API indisponível" e mantém o últim
 | Dashboard "API indisponível" | API parada | Suba o passo 3 |
 | Serial `HTTP: falha -1` | API parada ou gateway | Confirme o passo 3 |
 | Aviso "sem dados recentes" | Simulador parado, ou muito lento (mais de ~100 s entre envios) | Veja se a serial do Wokwi ainda mostra `ENVIO`. O limite se ajusta ao ritmo dos envios (até 5 min) |
+| Card em "Poucos dados" por alguns minutos | O painel precisa de 5 leituras e o Wokwi recém-iniciado envia devagar (~3 min observados) | Aguarde; ligue o simulador alguns minutos antes de mostrar |
 | Build não encontra `secrets.h` | Passo 5.1 não feito | Crie o arquivo |
 | Botão ✓ do PlatformIO cinza | Pasta aberta não é `esp32` | `code esp32` |
 
 ## 9. Limitações
-Wokwi roda a 20–60% da velocidade; hardware real não foi usado; banco em memória na demo.
+Wokwi roda a 20–60% da velocidade; hardware real não foi usado; banco em memória na demo. A "Última atualização" do card vem do relógio do dispositivo, que no Wokwi lento fica atrás do relógio real.

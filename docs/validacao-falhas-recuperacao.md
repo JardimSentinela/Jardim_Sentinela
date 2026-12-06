@@ -18,8 +18,8 @@
 | Item | Situação |
 |---|---|
 | Testes automatizados | firmware (host) **16 grupos**, API **231 testes**, frontend **53 testes**, receptor local **4 testes** |
-| Roteiro no Wokwi (seção 5) | **escrito, ainda não executado** (R1 a R6): o ambiente de desenvolvimento não tem PlatformIO nem Wokwi |
-| Build do firmware para o ESP32 (`pio run`) | **não executado nesta entrega.** A lógica foi testada no host; só `pio run` prova que compila no ESP32 |
+| Roteiro no Wokwi (seção 5) | **executado em parte** (registro na seção 5): R1 a R4 e R6 em 29/11 (commit `7e2fd76`) e R5 e R5b em 01/12 (build `6ca4316`). Nenhum passou sem ressalva no critério literal; R5, R5b e R6 precisam ser reexecutados depois da correção da âncora móvel |
+| Build do firmware para o ESP32 (`pio run`) | **compila:** o job Firmware do CI faz a compilação, e o build foi usado nas execuções do Wokwi acima. Placa física não foi usada |
 | Hardware físico | **não se aplica:** a apresentação roda no Wokwi/simulador (`decisoes-tecnicas.md`, A.8) |
 
 **O que mudou no comportamento** (todos com teste que falhava antes):
@@ -52,10 +52,10 @@
 | 9 | **Falha interna da API** (banco fora) | 500 `ERRO_INTERNO`, sem vazar detalhe; o firmware trata como transitório | `ErrosInesperadosTests` | — | provado |
 | 10 | **Os payloads reais do firmware passam na API** | 201 em todas as linhas; reenvio 200, sem duplicar, em qualquer ordem | `test_payloads_api.cpp` + `PayloadsDoFirmwareTests` (fixture `esp32/test/fixtures/payloads-gateway.ndjson`) | — | provado |
 | 11 | **Reenvio / duplicidade** | a API identifica por `idJardim` + `bootId` + `seq` (banco único); 201, depois 200 | `PayloadsDoFirmwareTests`; `ElegibilidadeEIdentificacaoTests`; `UnicidadeLeituraTests`; `test_drenagem_20min.cpp` (cenário 3: 25 duplicatas identificáveis) | D3 do ensaio de 26/11 (preliminar) | provado |
-| 12 | **Buffer cheio** (64 KB) | descarta os mais antigos em blocos de 1/4 e mantém os novos; o cursor reancora | `test_compactacao.cpp` (cenários 1 a 13) | ensaio de 20 min (**R4**) | provado no host; R4 pendente |
+| 12 | **Buffer cheio** (64 KB) | descarta os mais antigos em blocos de 1/4 e mantém os novos; o cursor reancora | `test_compactacao.cpp` (cenários 1 a 13) | ensaio de 20 min (**R4**) | provado no host; R4 executado em 29/11 e falhou no critério literal (ver registro, seção 5) |
 | 13 | **Flash cheia durante a compactação** | a fila original **fica intacta**; o registro novo é descartado e contado | `test_compactacao.cpp` (cenário 14) | — | provado |
-| 14 | **Queda de energia no meio de uma gravação** | a linha truncada é removida no boot; se era a única linha, o arquivo é removido | `test_compactacao.cpp` (cenários 9, 12 e 15) | **R1** (comando `x`) | lógica provada; R1 pendente |
-| 15 | **Reinício do ESP32 com itens no buffer** | o cursor (NVS) e o arquivo (LittleFS) sobrevivem; novo `bootId`; nada se perde, no pior caso duplica | lógica do cursor em `test_drenagem_20min.cpp` e `test_compactacao.cpp` (**NVS e LittleFS reais não rodam no host**) | **R1** | **pendente** (o relatório do SW-12, §9, marca como "Não executado") |
+| 14 | **Queda de energia no meio de uma gravação** | a linha truncada é removida no boot; se era a única linha, o arquivo é removido | `test_compactacao.cpp` (cenários 9, 12 e 15) | **R1** (comando `x`) | lógica provada; R1 executado em 29/11 (ver registro, seção 5) |
+| 15 | **Reinício do ESP32 com itens no buffer** | o cursor (NVS) e o arquivo (LittleFS) sobrevivem; novo `bootId`; nada se perde, no pior caso duplica | lógica do cursor em `test_drenagem_20min.cpp` e `test_compactacao.cpp` (**NVS e LittleFS reais não rodam no host**) | **R1** | executado em 29/11 e falhou no critério literal (ver registro, seção 5); o relatório do SW-12 (§9) é anterior e marca como "Não executado" |
 | 16 | **Reinício da API** | os dados sobrevivem (H2 em arquivo); o firmware retoma sozinho | — (os testes usam H2 em memória; testar o banco seria testar o framework) | executado: SW-12 §3 (#10) e ensaio de 26/11 (B5) | provado manualmente |
 | 17 | **Dashboard com a API fora ou voltando** | mostra o aviso, mantém o último dado, "Tentar novamente"; volta sozinho pelo polling | `api.test.ts`; `useJardimData.test.tsx` (13); `useJardinsRede.test.tsx`; `App.test.tsx`; `RedeJardins.test.tsx` | executado: SW-12 §5 | provado |
 | 18 | **Totem com a API fora** | LEDs e buzzer seguem (tarefa própria); o POST estoura o timeout | `run_tests.py` (checagem estática: o `loop()` não chama o totem); `test_sinalizacao.cpp` | 24/11 (`relatorio-integracao-sw12.md` §6.4): **validado com ressalvas** | com ressalvas |
@@ -189,7 +189,7 @@ local (`esp32/test/receiver/README.md`) e preencha a tabela daquele relatório. 
 2. Boot sem Wi-Fi: `HORA: fonte=fallback ...` e `"horaSincronizada":false`.
 3. Com o relógio estimado, `GET /api/jardins/J01` ordena por `recebidoEm` (F1).
 
-### Registro dos resultados (preencher)
+### Registro dos resultados
 
 | Roteiro | Executado por | Data | Resultado | Evidência (trecho do serial) |
 |---|---|---|---|---|
