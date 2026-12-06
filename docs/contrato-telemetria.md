@@ -62,7 +62,9 @@ Um objeto JSON por leitura. Firmware e simulador enviam o **mesmo payload** ao
   `bateria` decimal (ex.: 97.5) é **truncada para inteiro** pelo Jackson (97), sem erro; o
   firmware só envia inteiros (decisão de 28/11/2026: não aplicar validação mais rígida).
 - O **nome oficial** do campo (`idJardim` × `jardimId`, etc.) não está fechado
-  (ver 3.1). Enquanto isso, os dois nomes valem.
+  (ver 3.1). Enquanto isso, os dois nomes valem. As mensagens de erro de validação (400) citam
+  sempre o nome interno (`jardimId`, `sensorId`, `nivelCm`), mesmo que o payload use os nomes do
+  firmware (A.10 de `docs/decisoes-tecnicas.md`).
 
 ### 1.2 Exemplo aceito
 

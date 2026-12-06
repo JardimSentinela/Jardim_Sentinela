@@ -328,6 +328,26 @@ nem alerta oficial; o padrão nunca é contínuo, para ser distinto de qualquer 
 - **Status:** **Em vigor.** Fila de 64 e timeout de 10 s ainda **não** foram observados no Wokwi
   (roteiro R3 em `docs/validacao-falhas-recuperacao.md`).
 
+### A.9 "Última atualização" do card segue o relógio do dispositivo
+- O card do dashboard mostra `timestampDispositivo` (o instante da medida, segundo o ESP32) e só usa
+  `recebidoEm` quando o dispositivo não manda `timestamp`. No Wokwi, que roda abaixo da velocidade
+  real (20–60%), o relógio do dispositivo anda mais devagar que o relógio real, então o card
+  **fica atrás da hora real** mesmo com a API recebendo dados em dia.
+- Alternativa descartada: mostrar `recebidoEm`. Esconderia o atraso da medida em campo e misturaria dois
+  relógios na mesma tela; a tendência (D12) já usa `recebidoEm` para saber se os dados estão velhos.
+- **Fonte:** `JardimResponse.java`, `JardimResumoResponse.java`.
+- **Status:** **Em vigor** (decidido em 06/12/2026). Limitação conhecida; avisada em
+  `docs/COMO-EXECUTAR.md` e em `docs/validacao-falhas-recuperacao.md` (seção 6).
+
+### A.10 Mensagens de validação citam os nomes internos dos campos
+- A API aceita `idJardim`/`idSensor`/`nivelAgua` (firmware) e `jardimId`/`sensorId`/`nivelCm`
+  (simulador) como sinônimos, mas a mensagem de erro 400 usa sempre o nome **interno**
+  (`jardimId`, `sensorId`, `nivelCm`), mesmo que o payload tenha usado o alias do firmware.
+- Não será devolvido o nome do alias enviado: o nome oficial do campo ainda não está fechado
+  (`docs/contrato-telemetria.md`, 3.1), e fixar a mensagem em um deles seria decidir isso por tabela.
+- **Fonte:** `LeituraRequest.java`; `LeituraEntradasInvalidasTests`.
+- **Status:** **Em vigor** (decidido em 06/12/2026). Só documentado; sem mudança de código.
+
 ---
 
 ## Histórico deste documento
@@ -337,3 +357,4 @@ nem alerta oficial; o padrão nunca é contínuo, para ser distinto de qualquer 
 | 26/11/2026 | Reconstrução a partir do repositório (código, testes e docs) porque o original nunca foi versionado. Pendente de revisão do grupo e de comparação com o original, se ele existir. |
 | 27/11/2026 | F1, F2 e F3 marcados como resolvidos; `horaSincronizada` passa a ser persistido e usado na ordenação; PR #33 (`incluirBoot`) mergeado na `develop`. |
 | 28/11/2026 | SCRUM-46 (IN-02): pendências fechadas mantendo os valores atuais; Anexo A.4 a A.8 (quarentena de registro rejeitado, limites de entrada, o que não foi endurecido, erros no formato padrão, fila/timeout/compactação). A comunicar ao grupo. |
+| 06/12/2026 | Anexo A.9 e A.10: "Última atualização" do card segue o relógio do dispositivo; mensagens de validação citam os nomes internos dos campos. |
