@@ -348,6 +348,18 @@ nem alerta oficial; o padrão nunca é contínuo, para ser distinto de qualquer 
 - **Fonte:** `LeituraRequest.java`; `LeituraEntradasInvalidasTests`.
 - **Status:** **Em vigor** (decidido em 06/12/2026). Só documentado; sem mudança de código.
 
+### A.11 Escala da barra de nível do card: 50 cm, com aviso acima
+- A sonda HW-02 mede de 0 a 100 cm (§8), mas a barra do card tem fim de escala em **50 cm**
+  (`NIVEL_MAXIMO_JARDIM_CM`, a mesma faixa do simulador da API). Acima de 50 cm a barra fica cheia e o
+  card mostra "acima da escala"; o rótulo é "50 cm (fim da escala)", e não "limite", porque o limite de
+  alerta é outro (ALAGADO a partir de 60 cm).
+- Consequência aceita: entre 50 e 100 cm a barra não diferencia os níveis. Quem informa o nível real é o
+  número ao lado ("1,00 m/100 cm") e o estado/cor do card.
+- Alternativa descartada: passar a escala para 100 cm. Mudaria também o eixo do histórico
+  (`calcularDominioEixoY`) e comprimiria a faixa 0–50 cm, onde ficam SECO e ENCHENDO.
+- **Fonte:** `DadosJardimCard.tsx`, `DadosJardimCard.test.tsx`, `types/jardim.ts`.
+- **Status:** **Em vigor** (decidido em 06/12/2026).
+
 ---
 
 ## Histórico deste documento
@@ -358,3 +370,4 @@ nem alerta oficial; o padrão nunca é contínuo, para ser distinto de qualquer 
 | 27/11/2026 | F1, F2 e F3 marcados como resolvidos; `horaSincronizada` passa a ser persistido e usado na ordenação; PR #33 (`incluirBoot`) mergeado na `develop`. |
 | 28/11/2026 | SCRUM-46 (IN-02): pendências fechadas mantendo os valores atuais; Anexo A.4 a A.8 (quarentena de registro rejeitado, limites de entrada, o que não foi endurecido, erros no formato padrão, fila/timeout/compactação). A comunicar ao grupo. |
 | 06/12/2026 | Anexo A.9 e A.10: "Última atualização" do card segue o relógio do dispositivo; mensagens de validação citam os nomes internos dos campos. |
+| 06/12/2026 | Anexo A.11: escala da barra de nível do card (fim em 50 cm, aviso "acima da escala"). |
