@@ -9,8 +9,10 @@ interface DadosJardimCardProps {
 }
 
 /**
- * Escala do card: a mesma capacidade usada pela API e pelo simulador (50 cm).
- * Os limiares de alerta continuam vindo dos tipos compartilhados.
+ * Fim da escala da barra (50 cm, a mesma faixa do simulador da API). Não é um limite
+ * de alerta: o ALAGADO começa em 60 cm. Acima de 50 cm a barra fica cheia e o card
+ * avisa "acima da escala"; quem informa o nível real é o número ao lado. Os limiares
+ * de alerta continuam vindo dos tipos compartilhados.
  */
 const LIMITE_EXIBIDO_CM = NIVEL_MAXIMO_JARDIM_CM
 
@@ -98,6 +100,7 @@ export default function DadosJardimCard({
   const nivelCm = Number.isFinite(jardim.nivelCm) ? Math.max(0, jardim.nivelCm) : 0
   const bateria = Math.min(100, Math.max(0, jardim.bateria))
   const percentualNivel = (nivelCm / LIMITE_EXIBIDO_CM) * 100
+  const acimaDaEscala = nivelCm > LIMITE_EXIBIDO_CM
   const corBateria = bateria >= 30 ? '#30e4bc' : '#e4b739'
   const { data, hora } = formatarDataHora(jardim.ultimaLeituraEm ?? '')
   const temData = data !== '--'
@@ -150,7 +153,8 @@ export default function DadosJardimCard({
             <div className="mt-2 flex items-center justify-between text-xs text-[var(--cor-texto-suave)]">
               <span>0 cm</span>
               <span className="font-medium text-[var(--cor-texto)]">
-                {LIMITE_EXIBIDO_CM} cm (limite)
+                {acimaDaEscala && <span className="mr-2">acima da escala ·</span>}
+                {LIMITE_EXIBIDO_CM} cm (fim da escala)
               </span>
             </div>
           </div>

@@ -72,4 +72,4 @@ Pare a API (`Ctrl+C`): o dashboard mostra "API indisponível" e mantém o últim
 | Botão ✓ do PlatformIO cinza | Pasta aberta não é `esp32` | `code esp32` |
 
 ## 9. Limitações
-Wokwi roda a 20–60% da velocidade; hardware real não foi usado; banco em memória na demo. A "Última atualização" do card vem do relógio do dispositivo, que no Wokwi lento fica atrás do relógio real.
+Wokwi roda a 20–60% da velocidade; hardware real não foi usado; banco em memória na demo. A "Última atualização" do card vem do relógio do dispositivo, que no Wokwi lento fica atrás do relógio real. A barra de nível do card termina em 50 cm: com o pot4 acima disso ela fica cheia e o card mostra "acima da escala" (o número ao lado continua certo).
