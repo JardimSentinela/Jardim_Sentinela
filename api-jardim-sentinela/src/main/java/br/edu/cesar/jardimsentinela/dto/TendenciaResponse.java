@@ -21,8 +21,11 @@ import br.edu.cesar.jardimsentinela.tendencia.Tendencia;
  *                                        inválidas no banco.
  * @param janelaLeituras                  tamanho da janela, N.
  * @param toleranciaCm                    tolerância usada (configuração; experimental).
- * @param idadeMaximaSegundos              idade máxima usada para DESATUALIZADO, em segundos
- *                                        (configuração; PROVISÓRIO, ver docs/decisoes-tecnicas.md §5.2).
+ * @param idadeMaximaSegundos             limite EFETIVO usado para DESATUALIZADO, em segundos:
+ *                                        o maior entre o configurado e 3 x o intervalo mediano
+ *                                        entre recepções, com teto de 5 min (D12; PROVISÓRIO,
+ *                                        ver docs/decisoes-tecnicas.md §5.2).
+ * @param idadeMaximaConfiguradaSegundos  limite configurado (o piso), em segundos.
  * @param confiabilidadeCronologia        sempre {@code "NAO_VALIDADA"} neste MVP: a API
  *                                        persiste bootId e seq (idempotência), mas ainda
  *                                        ignora horaSincronizada (issue #29).
@@ -42,6 +45,7 @@ public record TendenciaResponse(
         int janelaLeituras,
         double toleranciaCm,
         long idadeMaximaSegundos,
+        long idadeMaximaConfiguradaSegundos,
         String confiabilidadeCronologia,
         boolean semTimestampDispositivoNaJanela,
         boolean multiplosSensorId,
@@ -51,7 +55,8 @@ public record TendenciaResponse(
     public static final String CRONOLOGIA_NAO_VALIDADA = "NAO_VALIDADA";
 
     public static TendenciaResponse de(String jardimId, ResultadoTendencia resultado,
-            double toleranciaCm, long idadeMaximaSegundos) {
+            double toleranciaCm, long idadeMaximaSegundos,
+            long idadeMaximaConfiguradaSegundos) {
         return new TendenciaResponse(
                 jardimId,
                 resultado.tendencia(),
@@ -60,6 +65,7 @@ public record TendenciaResponse(
                 CalculadoraTendencia.TAMANHO_JANELA,
                 toleranciaCm,
                 idadeMaximaSegundos,
+                idadeMaximaConfiguradaSegundos,
                 CRONOLOGIA_NAO_VALIDADA,
                 resultado.semTimestampDispositivoNaJanela(),
                 resultado.multiplosSensorId(),

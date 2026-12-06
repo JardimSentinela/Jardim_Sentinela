@@ -58,3 +58,14 @@ Processamento
 Armazenamento
    ↓
 Dashboard / análise de dados
+```
+
+**Como executar:** veja [docs/COMO-EXECUTAR.md](docs/COMO-EXECUTAR.md).
+
+## Versão congelada
+
+A candidata de homologação é a **`v0.1.0-rc.2`**. A tag é criada na `main`, depois da integração da `develop`. As limitações conhecidas estão em [`docs/validacao-falhas-recuperacao.md`](docs/validacao-falhas-recuperacao.md) (seção 6) e em [`docs/tendencia-nivel.md`](docs/tendencia-nivel.md).
+
+## Testes e integração contínua
+
+O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda em todo `push` e `pull request` para `main` e `develop`, e também manualmente na aba **Actions**. Os mesmos comandos, no computador, estão na seção [7 do guia de contribuição](CONTRIBUTING.md#7-como-reproduzir-o-ci-localmente).

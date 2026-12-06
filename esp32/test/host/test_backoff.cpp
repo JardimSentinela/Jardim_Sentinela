@@ -114,6 +114,25 @@ int main() {
   checar(espera(2000), "503 -> 2 s");
   checar(std::strcmp(g_ultimoErro, "http 503") == 0, "503 -> erro visivel");
 
+  // [SCRUM-46] 408 (Request Timeout) e transitorio: backoff curto, nao os 5 min de
+  // um erro de contrato.
+  resetar();
+  agendarNovaTentativa(408);
+  checar(espera(2000), "408 -> 2 s (transitorio)");
+  checar(std::strcmp(g_ultimoErro, "http 408") == 0, "408 -> erro visivel");
+  agendarNovaTentativa(408);
+  checar(espera(4000), "408 repetido -> 4 s (backoff exponencial)");
+
+  // Demais 4xx de contrato (401/403/404/405/413/415) continuam parando a fila por 5 min.
+  const int contrato[] = {401, 403, 404, 405, 413, 415};
+  bool todosCinco = true;
+  for (int c : contrato) {
+    resetar();
+    agendarNovaTentativa(c);
+    if (!espera(300000)) todosCinco = false;
+  }
+  checar(todosCinco, "401/403/404/405/413/415 -> 5 min");
+
   std::printf("\n%s\n", falhas == 0 ? "TODOS OS CENARIOS OK" : "HOUVE FALHAS");
   return falhas == 0 ? 0 : 1;
 }

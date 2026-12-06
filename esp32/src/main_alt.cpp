@@ -55,7 +55,7 @@ void setup() {
   // Há arquivo antigo? Então pode haver linha não confirmada para drenar.
   g_temPendente = LittleFS.exists(ARQ_FILA);
 
-  filaEventos = xQueueCreate(32, sizeof(Evento));
+  filaEventos = xQueueCreate(FILA_EVENTOS_TAMANHO, sizeof(Evento));
   xTaskCreatePinnedToCore(tarefaAmostragem, "amostra", 4096, nullptr, 3, nullptr, 1);
   iniciarTarefaTotem();
 }

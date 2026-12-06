@@ -26,15 +26,21 @@ Os dois `.ndjson` são ignorados pelo Git.
 ## Requisitos
 
 - Python 3.9+ (testado com 3.11).
-- `cloudflared` para expor o receptor ao Wokwi pela internet pública.
-  - Download: <https://github.com/cloudflare/cloudflared/releases>
-  - Não precisa de conta para o modo *Quick Tunnel*.
-- O firmware usa `WiFiClientSecure` + `setInsecure()`, então **o receptor precisa
-  ser alcançado por HTTPS**. O `cloudflared` termina o TLS e encaminha HTTP para
-  o `receber.py` local.
+- O firmware escolhe o transporte **pela URL** (`esp32/src/modulos/rede.cpp`):
+  `https://` usa `WiFiClientSecure` + `setInsecure()`; `http://` usa `WiFiClient`.
+  Há dois caminhos:
+  - **Private Gateway do Wokwi (sem túnel):** `URL_RECEPTOR =
+    "http://host.wokwi.internal:8000/api/leituras"`, com o receptor rodando na
+    própria máquina. Não precisa de `cloudflared`.
+  - **Túnel público HTTPS**, só se o Private Gateway não estiver disponível:
+    `cloudflared` para expor o receptor pela internet pública.
+    - Download: <https://github.com/cloudflare/cloudflared/releases>
+    - Não precisa de conta para o modo *Quick Tunnel*.
+    - O `cloudflared` termina o TLS e encaminha HTTP para o `receber.py` local.
 
-> HTTP puro em `host.wokwi.internal` não é usado aqui porque o firmware sempre
-> cria um `WiFiClientSecure`; o handshake TLS falharia contra um servidor HTTP.
+> [SCRUM-46] Versões anteriores deste README diziam que o firmware sempre cria um
+> `WiFiClientSecure` e que HTTP puro em `host.wokwi.internal` não funcionava. Isso
+> deixou de ser verdade (ver `docs/validacao-wokwi.md`, §5.4).
 
 ### Teste rápido do receptor
 
@@ -218,6 +224,28 @@ gerados = retidos + pendentes + descartados + dizimados
 | `cloudflared` mostra URL nova | Quick Tunnel é efêmero | Atualize `secrets.h` e recompile |
 | Receptor não recebe nada | Firmware ainda em `offline` ou `urlTeste: invalida` | Pressione `'o'`/`'u'` e confira `'i'` |
 | `recebidas.ndjson` vazio | POST não chegou | Veja o log do `receber.py` e o `HTTP: codigo` no serial |
+
+## Simular uma API que recusa registros (quarentena e falha sistêmica)
+
+[SCRUM-46] O receptor pode recusar de propósito, para exercitar no Wokwi o que o
+firmware faz com um 400/422 (ver `docs/validacao-falhas-recuperacao.md`, roteiro R5):
+
+```bash
+# Recusa só o registro seq 0 (o boot) com 400: o firmware tenta 3 vezes, depois
+# o põe em quarentena quando outro registro recebe 2xx. O comando 'i' mostra
+# `quarentenados: 1`.
+python3 receber.py --port 8000 --recusar-seq 0
+
+# Recusa TODOS os registros: falha sistêmica. Nada é descartado; a fila espera 5 min
+# (pressione 'u' duas vezes no serial para zerar a espera) e, com o receptor normal de
+# volta, tudo é entregue.
+python3 receber.py --port 8000 --recusar-todos
+
+# Outro código de recusa (422 também vale como "registro ruim"):
+python3 receber.py --port 8000 --recusar-seq 0,4 --recusar-codigo 422
+```
+
+O registro recusado **não** entra na contagem de recebidos (`/stats`).
 
 ## Segurança
 

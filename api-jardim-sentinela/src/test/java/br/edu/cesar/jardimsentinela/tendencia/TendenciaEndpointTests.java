@@ -134,6 +134,51 @@ class TendenciaEndpointTests {
         tendencia().andExpect(status().isOk()).andExpect(jsonPath("$.tendencia").value("DESATUALIZADO"));
     }
 
+    @Test
+    void ritmoLentoSobeOLimiteEfetivoEEvitaDesatualizadoFalso() throws Exception {
+        // Um envio a cada 100 s (fator 3 = 300 s, no teto). Com o limite fixo de 180 s a
+        // leitura estaria "desatualizada" 250 s depois da última; com o adaptativo, não.
+        for (int i = 0; i < 5; i++) {
+            Instant t = T0.plusSeconds(i * 100L);
+            repository.save(new Leitura("J01", "S01", 10.0 + i, 100, t, t));
+        }
+        relogio.definir(T0.plusSeconds(400 + 250));
+
+        tendencia().andExpect(status().isOk())
+                .andExpect(jsonPath("$.tendencia").value("SUBINDO"))
+                .andExpect(jsonPath("$.idadeMaximaSegundos").value(300))
+                .andExpect(jsonPath("$.idadeMaximaConfiguradaSegundos").value(180));
+
+        relogio.definir(T0.plusSeconds(400 + 301));
+        tendencia().andExpect(status().isOk())
+                .andExpect(jsonPath("$.tendencia").value("DESATUALIZADO"));
+    }
+
+    @Test
+    void rajadaDeEventosNaoDerrubaOLimiteQuandoOsSnapshotsSaoLentos() throws Exception {
+        // 5 snapshots a cada 100 s e, depois, uma rajada de 6 eventos em milissegundos (alguém
+        // mexeu na sonda). A janela de tendência fica só com eventos (mediana ~0), mas o ritmo
+        // vem dos snapshots: limite 3 x 100 = 300 s. Pelas leituras da janela o limite seria o
+        // piso (180 s) e, 200 s depois da rajada, apareceria "sem dados recentes" com o
+        // sensor funcionando.
+        for (int i = 0; i < 5; i++) {
+            Instant t = T0.plusSeconds(i * 100L);
+            repository.save(new Leitura("J01", "jardim", 10.0 + i, 100, t, t,
+                    null, null, null, "snapshot", "AAAA0001", (long) i));
+        }
+        for (int i = 0; i < 6; i++) {
+            Instant t = T0.plusSeconds(430).plusMillis(i * 10L);
+            repository.save(new Leitura("J01", "sensor-04", 20.0 + i * 15, 100, t, t,
+                    null, null, null, "evento", "AAAA0001", 10L + i));
+        }
+        relogio.definir(T0.plusSeconds(430 + 200));
+
+        tendencia().andExpect(status().isOk())
+                .andExpect(jsonPath("$.tendencia").value(not("DESATUALIZADO")))
+                .andExpect(jsonPath("$.idadeMaximaSegundos").value(300))
+                .andExpect(jsonPath("$.idadeMaximaConfiguradaSegundos").value(180));
+    }
+
     // ---- 404 e formato ----
 
     @Test
@@ -146,12 +191,12 @@ class TendenciaEndpointTests {
     }
 
     @Test
-    void jsonTemExatamenteOsOnzeCampos() throws Exception {
+    void jsonTemExatamenteOsDozeCampos() throws Exception {
         gravarSerie(10, 11, 12, 13, 14);
 
         tendencia().andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.length()").value(11))
+                .andExpect(jsonPath("$.length()").value(12))
                 .andExpect(jsonPath("$.jardimId").value("J01"))
                 .andExpect(jsonPath("$.tendencia").value("SUBINDO"))
                 .andExpect(jsonPath("$.leiturasValidas").value(5))
@@ -159,6 +204,7 @@ class TendenciaEndpointTests {
                 .andExpect(jsonPath("$.janelaLeituras").value(5))
                 .andExpect(jsonPath("$.toleranciaCm").value(1.5))
                 .andExpect(jsonPath("$.idadeMaximaSegundos").value(180))
+                .andExpect(jsonPath("$.idadeMaximaConfiguradaSegundos").value(180))
                 .andExpect(jsonPath("$.confiabilidadeCronologia").value("NAO_VALIDADA"))
                 .andExpect(jsonPath("$.semTimestampDispositivoNaJanela").value(false))
                 .andExpect(jsonPath("$.multiplosSensorId").value(false))
@@ -176,7 +222,7 @@ class TendenciaEndpointTests {
 
         tendencia().andExpect(status().isOk())
                 .andExpect(jsonPath("$.tendencia").value("SUBINDO"))
-                .andExpect(jsonPath("$.length()").value(11))
+                .andExpect(jsonPath("$.length()").value(12))
                 .andExpect(content().string(containsString("\"ultimaRecepcaoEm\":null")));
     }
 

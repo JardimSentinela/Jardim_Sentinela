@@ -56,7 +56,7 @@ branch estava no GitHub com os dois commits esperados (`e6eddd9` e `3db18dc`).
 | Testes unitários da função pura (25 cenários) | **IMPLEMENTADOS**: 57 testes em 6 classes, todos passando (ver `tendencia-nivel.md`, seção 14) |
 | Consulta nova `findHistoricoPorChaveCronologica` em `LeituraRepository` | **IMPLEMENTADA** (acréscimo; as consultas existentes não mudaram) |
 | `TendenciaService` (busca em páginas, `Clock`, configuração) | **IMPLEMENTADO** |
-| `TendenciaController` e `TendenciaResponse` (11 campos, com `idadeMaximaSegundos`) | **IMPLEMENTADOS** |
+| `TendenciaController` e `TendenciaResponse` (12 campos, com `idadeMaximaSegundos` e `idadeMaximaConfiguradaSegundos`) | **IMPLEMENTADOS** |
 | Propriedades `jardimsentinela.tendencia.*` (`TendenciaProperties`) e bean `Clock` (`TendenciaConfig`) | **IMPLEMENTADOS**; valores iniciais no `application.properties` |
 | Testes de integração do endpoint (MockMvc + H2) | **IMPLEMENTADOS**: 43 testes novos |
 | Seção do endpoint em `docs/api-dashboard.md` (e contrato, dicionário) | **ESCRITA** |

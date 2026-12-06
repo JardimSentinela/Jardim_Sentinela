@@ -207,11 +207,32 @@ class Servidor(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
 
-    def __init__(self, endereco, handler, estado: Estado, token: str, quieto: bool):
+    def __init__(
+        self,
+        endereco,
+        handler,
+        estado: Estado,
+        token: str,
+        quieto: bool,
+        recusar_seqs: set[int] | None = None,
+        recusar_todos: bool = False,
+        recusar_codigo: int = 400,
+    ):
         super().__init__(endereco, handler)
         self.estado = estado
         self.token = token
         self.quieto = quieto
+        # [SCRUM-46] Simula uma API que recusa registros, para exercitar no Wokwi a
+        # quarentena (um registro) e a falha sistemica (todos).
+        self.recusar_seqs = recusar_seqs or set()
+        self.recusar_todos = recusar_todos
+        self.recusar_codigo = recusar_codigo
+
+    def deve_recusar(self, objeto) -> bool:
+        if self.recusar_todos:
+            return True
+        seq = objeto.get("seq") if isinstance(objeto, dict) else None
+        return isinstance(seq, int) and not isinstance(seq, bool) and seq in self.recusar_seqs
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -280,6 +301,19 @@ class Handler(BaseHTTPRequestHandler):
         except json.JSONDecodeError:
             objeto = texto
 
+        if self.server.deve_recusar(objeto):
+            # Recusado de proposito: nao entra na contagem de recebidos.
+            self._json(
+                self.server.recusar_codigo,
+                {
+                    "status": self.server.recusar_codigo,
+                    "erro": "PAYLOAD_INVALIDO",
+                    "mensagem": "Recusado de proposito pelo receptor de teste (--recusar-seq/--recusar-todos).",
+                    "campos": [],
+                },
+            )
+            return
+
         registro = {
             "recebidoEm": datetime.now(timezone.utc)
             .isoformat(timespec="milliseconds")
@@ -334,9 +368,27 @@ class Handler(BaseHTTPRequestHandler):
 def servidor(args: argparse.Namespace) -> None:
     pasta = Path(args.pasta).resolve()
     estado = Estado(pasta)
-    httpd = Servidor((args.host, args.port), Handler, estado, args.token, args.quieto)
+    try:
+        recusar_seqs = {int(s) for s in args.recusar_seq.split(",") if s.strip()}
+    except ValueError:
+        print("ERRO: --recusar-seq espera inteiros separados por virgula (ex.: 3,4)", file=sys.stderr)
+        sys.exit(2)
+    httpd = Servidor(
+        (args.host, args.port),
+        Handler,
+        estado,
+        args.token,
+        args.quieto,
+        recusar_seqs=recusar_seqs,
+        recusar_todos=args.recusar_todos,
+        recusar_codigo=args.recusar_codigo,
+    )
 
     print(f"Receptor ouvindo em http://{args.host}:{args.port}")
+    if args.recusar_todos:
+        print(f"RECUSANDO TODOS os registros com HTTP {args.recusar_codigo} (teste de falha sistemica)")
+    elif recusar_seqs:
+        print(f"Recusando os seq {sorted(recusar_seqs)} com HTTP {args.recusar_codigo} (teste de quarentena)")
     print(f"Arquivos em {pasta}")
     if args.token:
         print("Token exigido: use ?token=... ou o header X-Token")
@@ -361,6 +413,23 @@ def main() -> int:
     parser.add_argument("--pasta", default=".", help="pasta dos arquivos (padrao: .)")
     parser.add_argument("--quieto", action="store_true", help="nao loga cada requisicao")
     parser.add_argument("--analisar", metavar="ARQUIVO", help="apenas resume um arquivo e sai")
+    parser.add_argument(
+        "--recusar-seq",
+        default="",
+        metavar="N,N",
+        help="[teste] recusa so os registros com estes seq (ex.: 3,4): exercita a quarentena",
+    )
+    parser.add_argument(
+        "--recusar-todos",
+        action="store_true",
+        help="[teste] recusa TODOS os registros: exercita a falha sistemica",
+    )
+    parser.add_argument(
+        "--recusar-codigo",
+        type=int,
+        default=400,
+        help="[teste] codigo HTTP da recusa (padrao 400; 422 tambem vale como registro ruim)",
+    )
     args = parser.parse_args()
 
     if args.analisar:
