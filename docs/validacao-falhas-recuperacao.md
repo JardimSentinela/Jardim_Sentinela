@@ -17,7 +17,7 @@
 
 | Item | Situação |
 |---|---|
-| Testes automatizados | firmware (host) **16 grupos**, API **231 testes**, frontend **53 testes**, receptor local **4 testes** |
+| Testes automatizados | firmware (host) **16 grupos**, API **251 testes**, frontend **56 testes**, receptor local **4 testes** |
 | Roteiro no Wokwi (seção 5) | **executado em parte** (registro na seção 5): R1 a R4 e R6 em 29/11 (commit `7e2fd76`) e R5 e R5b em 01/12 (build `6ca4316`). Nenhum passou sem ressalva no critério literal; R5, R5b e R6 precisam ser reexecutados depois da correção da âncora móvel |
 | Build do firmware para o ESP32 (`pio run`) | **compila:** o job Firmware do CI faz a compilação, e o build foi usado nas execuções do Wokwi acima. Placa física não foi usada |
 | Hardware físico | **não se aplica:** a apresentação roda no Wokwi/simulador (`decisoes-tecnicas.md`, A.8) |
@@ -83,7 +83,7 @@ cd esp32 && python3 test/host/run_tests.py            # 16 grupos
 cd esp32/test/receiver && python3 test_receber.py     # receptor local
 
 # API
-cd api-jardim-sentinela && ./mvnw -B -ntp test        # 231 testes
+cd api-jardim-sentinela && ./mvnw -B -ntp test        # 251 testes
 
 # frontend
 cd frontend && npm ci && npm test && npm run lint
