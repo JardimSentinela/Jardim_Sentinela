@@ -129,7 +129,11 @@ describe('useJardinsRede', () => {
 
     expect(result.current.error).toBeNull()
     expect(result.current.itens).toHaveLength(4)
-    expect(result.current.itens.every((item) => item.erro?.status === 404)).toBe(true)
+    expect(
+      result.current.itens.every(
+        (item) => item.erro instanceof ApiError && item.erro.status === 404,
+      ),
+    ).toBe(true)
   })
 
   it('mantém o erro global para um 404 que não indica jardim sem leituras', async () => {
