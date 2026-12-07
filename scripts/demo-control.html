@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Controle de apresentação · Jardim Sentinela</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f6;color:#071d41;font:16px system-ui,sans-serif}main{max-width:850px;margin:8vh auto;padding:30px;background:#fff;border:1px solid #ccdce1;border-radius:24px}h1{font-size:28px;margin:0 0 8px}p{line-height:1.6}small{color:#526576}label{display:grid;gap:8px;margin:24px 0 16px;font-weight:600}select,button,a{font:inherit;border-radius:10px;padding:12px 16px}select{background:#fff;border:1px solid #b7cbd4;color:inherit}button{background:#005b7f;color:white;border:0;cursor:pointer}button.secondary{background:#e7f2f5;color:#005b7f}button:disabled,select:disabled{opacity:.5;cursor:default}.actions{display:flex;flex-wrap:wrap;gap:10px}.badge{display:inline-block;background:#fff0be;color:#624600;padding:6px 12px;border-radius:999px;font-size:14px}progress{width:100%;height:12px;accent-color:#005b7f}#erro{color:#ab3420;min-height:24px}a{display:inline-block;color:#005b7f;border:1px solid #aac6d1;text-decoration:none;margin-top:20px}footer{border-top:1px solid #dce5e9;margin-top:26px;padding-top:16px;font-size:14px;color:#526576}[hidden]{display:none!important}@media(max-width:600px){main{margin:16px;padding:22px}button{flex:1}}
+</style>
+<main><small>CONTROLE INTERNO · EQUIPE JARDIM SENTINELA</small><h1>Apresentar a rede de jardins</h1><p>Compartilhe somente a aba da dashboard. Os controles ficam nesta página separada.</p>
+<span id="estado" class="badge" role="status">Conectando à simulação…</span>
+<label>Roteiro da apresentação<select id="roteiro" disabled><option value="COMPARAR_ESTADOS">Comparar os quatro estados</option><option value="EVOLUCAO_CHUVA">Evolução da chuva · três minutos</option></select></label>
+<div class="actions"><button id="iniciar" disabled>Iniciar simulação</button><button id="pausar" hidden>Pausar</button><button id="continuar" hidden>Continuar</button><button id="reiniciar" class="secondary" hidden>Reiniciar do começo</button><button id="encerrar" class="secondary" hidden>Encerrar</button></div>
+<p id="etapa">Aguardando conexão.</p><progress id="progresso" value="0" max="180" hidden aria-label="Progresso da apresentação"></progress><p id="erro" role="alert"></p>
+<a href="/" target="dashboard-jardim" rel="noopener">Abrir dashboard original</a>
+<footer>Dados sintéticos em uma instância de apresentação, sem potenciômetros ou ESP32. A dashboard original não recebe novos componentes nem controles. Reiniciar e encerrar afetam somente a sessão simulada; o monitoramento físico fica separado.</footer></main>
+<script>
+const el=id=>document.getElementById(id);let ocupado=false,consultando=false,carregado=false,versao=0;
+const nomes={PARADO:'Pronta para iniciar',RODANDO:'Simulação em andamento',PAUSADO:'Simulação pausada',CONCLUIDO:'Roteiro concluído'};
+function mostrar(s){
+ const ativo=s.situacao!=='PARADO';
+ el('estado').textContent=nomes[s.situacao];
+ if(!carregado||ativo)el('roteiro').value=s.roteiro;
+ carregado=true;el('roteiro').disabled=ativo||ocupado;
+ el('iniciar').hidden=ativo;el('iniciar').disabled=ocupado;
+ el('pausar').hidden=s.situacao!=='RODANDO';el('continuar').hidden=s.situacao!=='PAUSADO';
+ el('reiniciar').hidden=!ativo;el('encerrar').hidden=!ativo;
+ for(const b of document.querySelectorAll('button'))b.disabled=ocupado;
+ el('etapa').textContent=s.etapa+(ativo?' · '+s.tempoSegundos+' s'+(s.duracaoSegundos?' de '+s.duracaoSegundos+' s':''):'');
+ el('progresso').hidden=!ativo||!s.duracaoSegundos;el('progresso').value=s.tempoSegundos;
+ el('erro').textContent='';
+}
+async function requisitar(acao,roteiro){
+ const resposta=await fetch('/api/demo/'+acao,{method:acao==='status'?'GET':'POST',headers:{'Content-Type':'application/json'},body:roteiro?JSON.stringify({roteiro}):undefined,signal:AbortSignal.timeout(7000)});
+ if(!resposta.ok)throw new Error('A simulação respondeu com HTTP '+resposta.status+'. Tente novamente.');
+ return resposta.json();
+}
+async function consultar(){
+ if(ocupado||consultando)return;consultando=true;const pedido=versao;
+ try{const s=await requisitar('status');if(pedido===versao)mostrar(s)}catch(e){if(pedido===versao)el('erro').textContent=e.message}finally{consultando=false}
+}
+async function agir(acao){
+ if(ocupado)return;ocupado=true;versao++;
+ for(const b of document.querySelectorAll('button'))b.disabled=true;
+ try{const s=await requisitar(acao,acao==='iniciar'?el('roteiro').value:undefined);ocupado=false;mostrar(s)}catch(e){el('erro').textContent=e.message}finally{ocupado=false;for(const b of document.querySelectorAll('button'))b.disabled=false}
+}
+for(const acao of ['iniciar','pausar','continuar','reiniciar','encerrar'])el(acao).addEventListener('click',()=>agir(acao));
+consultar();setInterval(consultar,2000);
+</script></html>
