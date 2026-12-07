@@ -8,6 +8,7 @@ import {
 import type { InformacoesAlerta, JardimResponse } from '../types/jardim'
 
 interface StatusCardProps {
+  jardimId: string
   jardim: JardimResponse | null
   alerta: InformacoesAlerta | null
   loading?: boolean
@@ -39,6 +40,7 @@ function StatusSkeleton() {
 }
 
 export default function StatusCard({
+  jardimId,
   jardim,
   alerta,
   loading = false,
@@ -52,10 +54,64 @@ export default function StatusCard({
   }
 
   if (!jardim || !alerta) {
+    if (erro && !semLeituras) {
+      return (
+        <section
+          role="region"
+          aria-label="Jardim indisponível"
+          className={`flex min-h-[280px] flex-col rounded-2xl p-4 text-white sm:p-6 ${className}`}
+          style={{ backgroundColor: '#504E4E' }}
+        >
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/30 pb-4">
+            <h2 className="text-xl font-bold text-white">Jardim {jardimId}</h2>
+            <p className="text-sm font-medium text-white/90">
+              Conexão com o totem indisponível
+            </p>
+          </header>
+
+          <div className="mt-6 flex flex-1 items-start gap-4 sm:mt-8 sm:gap-5">
+            <div
+              className="flex h-fit shrink-0 flex-col items-center gap-4 rounded-lg border border-[#B2B1B1] bg-white px-3 py-4 sm:px-4"
+              role="img"
+              aria-label="Semáforo do totem sem comunicação, com todas as luzes apagadas."
+            >
+              {[0, 1, 2, 3].map((luz) => (
+                <span
+                  key={luz}
+                  className="h-8 w-8 rounded-full border border-[#808080] bg-[#D9D9D9] sm:h-10 sm:w-10"
+                />
+              ))}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <h3 className="text-xl font-bold leading-tight text-white sm:text-2xl">
+                Estado Atual: Equipamento sem Comunicação
+              </h3>
+              <p className="mt-3 text-base font-semibold text-white/95">
+                Não foi possível estabelecer conexão com o totem do jardim selecionado.
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-white/85">
+                Sensor do totem físico do Jardim Sentinela incapaz de detectar níveis de água no momento.
+              </p>
+              {onTentarNovamente && (
+                <button
+                  type="button"
+                  onClick={onTentarNovamente}
+                  className="mt-5 rounded-full border border-white/70 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
+                >
+                  Tentar novamente
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
     const titulo = semLeituras ? 'Sem leituras recebidas' : 'Jardim indisponível'
     const descricao = semLeituras
       ? 'Este jardim ainda não enviou leituras para a API.'
-      : (erro?.message ?? 'Não foi possível carregar o estado atual deste jardim.')
+      : 'Não foi possível carregar o estado atual deste jardim.'
 
     return (
       <section

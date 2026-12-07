@@ -328,6 +328,7 @@ function App() {
 
               <div className="mt-5 border-t border-[var(--cor-borda)] pt-5">
                 <StatusCard
+                  jardimId={jardimSelecionado}
                   jardim={jardim}
                   alerta={alerta}
                   loading={loading && !jardim}
