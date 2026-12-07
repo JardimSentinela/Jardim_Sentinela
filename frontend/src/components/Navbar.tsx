@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
-import { CalendarDays, Clock3, Moon, Sun } from 'lucide-react'
+import {
+  MdCalendarToday,
+  MdDarkMode,
+  MdLightMode,
+  MdSchedule,
+} from 'react-icons/md'
 import logo1 from '../../assets/logo1.svg'
 
 export type AbaPainel = 'jardim' | 'cop'
@@ -50,12 +55,16 @@ export default function Navbar({
   const agora = useAgora()
 
   return (
-    <header className="border-b border-[var(--cor-borda)] bg-[var(--cor-superficie)]">
+    <header className="border-b border-[var(--cor-borda)] bg-[var(--cor-superficie)] shadow-[0px_4px_4px_0px_rgba(51,51,51,0.1)]">
       <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
           <div className="flex items-center gap-4">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#071d41] text-white">
-              <img src={logo1} alt="Logo Jardim Sentinela" className="h-5 w-5" />
+            <span className="flex items-center gap-4">
+              <img
+                src={logo1}
+                alt="Logo Jardim Sentinela"
+                className="h-9 w-9"
+              />
             </span>
             <div>
               <div className="font-display text-lg font-bold leading-tight">
@@ -80,9 +89,9 @@ export default function Navbar({
             >
               Modo Claro
             </button>
-            <Sun
+            <MdLightMode
               className={`h-4 w-4 ${
-                temaEscuro ? 'text-[var(--cor-texto-suave)]' : 'text-[#e4b739]'
+                temaEscuro ? 'text-[var(--cor-texto-suave)]' : 'text-[#333333]'
               }`}
               aria-hidden="true"
             />
@@ -93,7 +102,7 @@ export default function Navbar({
               aria-label="Alternar entre modo claro e escuro"
               onClick={() => onDefinirTema(!temaEscuro)}
               className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                temaEscuro ? 'bg-[#005b7f]' : 'bg-[#d1d5db] dark:bg-[#5a5969]'
+                temaEscuro ? 'bg-[#4F4A62]' : 'bg-[#d1d5db]'
               }`}
             >
               <span
@@ -102,10 +111,10 @@ export default function Navbar({
                 }`}
               />
             </button>
-            <Moon
+            <MdDarkMode
               className={`h-4 w-4 ${
                 temaEscuro
-                  ? 'text-[#4cc7fb]'
+                  ? 'text-[#333333]'
                   : 'text-[var(--cor-texto-suave)]'
               }`}
               aria-hidden="true"
@@ -126,14 +135,14 @@ export default function Navbar({
 
           <div className="flex flex-col items-end gap-1 text-xs text-[var(--cor-texto)] sm:flex-row sm:items-center sm:gap-4 sm:text-sm lg:justify-self-end">
             <span className="inline-flex items-center gap-2">
-              <CalendarDays
+              <MdCalendarToday
                 className="h-4 w-4 text-[var(--cor-texto-suave)]"
                 aria-hidden="true"
               />
               Data <strong className="font-semibold">{formatarData(agora)}</strong>
             </span>
             <span className="inline-flex items-center gap-2">
-              <Clock3
+              <MdSchedule
                 className="h-4 w-4 text-[var(--cor-texto-suave)]"
                 aria-hidden="true"
               />
@@ -157,7 +166,7 @@ export default function Navbar({
                 onClick={() => onMudarAba(aba.id)}
                 className={`relative -mb-px border-b-2 pb-3 pt-1 text-sm font-medium transition-colors ${
                   ativa
-                    ? 'border-[#005b7f] text-[var(--cor-texto-forte)] dark:border-[#4cc7fb]'
+                    ? 'border-[#006083] text-[var(--cor-texto-forte)]'
                     : 'border-transparent text-[var(--cor-texto-suave)] hover:border-[var(--cor-borda-forte)] hover:text-[var(--cor-texto)]'
                 }`}
               >

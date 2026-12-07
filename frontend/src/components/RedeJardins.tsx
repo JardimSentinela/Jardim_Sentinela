@@ -1,4 +1,4 @@
-import { AlertTriangle, RefreshCw } from 'lucide-react'
+import { MdRefresh, MdWarning } from 'react-icons/md'
 import IndicadorTendencia from './IndicadorTendencia'
 import type { JardimRedeItem, JardimMonitoradoId } from '../hooks/useJardinsRede'
 import { ApiError } from '../services/api'
@@ -74,7 +74,7 @@ function CartaoVazio({ item }: { item: JardimRedeItem }) {
   return (
     <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
       <div className="col-span-2 flex items-start gap-2 text-[var(--cor-texto-suave)]">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <MdWarning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         <span>{item.erro ? descreverErroItem(item.erro) : 'Aguardando dados da API'}</span>
       </div>
       <div>
@@ -130,7 +130,7 @@ export default function RedeJardins({
             onClick={onTentarNovamente}
             className="inline-flex items-center gap-2 self-start rounded-full border border-[var(--cor-borda)] px-3 py-1.5 text-sm font-medium hover:bg-[var(--cor-superficie-suave)] sm:self-auto"
           >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            <MdRefresh className="h-4 w-4" aria-hidden="true" />
             Tentar novamente
           </button>
         )}
@@ -178,7 +178,7 @@ export default function RedeJardins({
                   onClick={() => onSelecionar(item.jardimId)}
                   className={`h-full w-full rounded-xl border p-4 text-left transition-colors hover:bg-[var(--cor-superficie-suave)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cor-foco)] ${
                     selecionado
-                      ? 'border-[#005b7f] ring-1 ring-[#005b7f] dark:border-[#4cc7fb] dark:ring-[#4cc7fb]'
+                      ? 'border-[#006083] ring-1 ring-[#006083]'
                       : 'border-[var(--cor-borda)]'
                   }`}
                 >
@@ -187,7 +187,7 @@ export default function RedeJardins({
                       Jardim {item.jardimId}
                     </h3>
                     {selecionado && (
-                      <span className="rounded-full bg-[#005b7f] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white dark:bg-[#4cc7fb] dark:text-[#071d41]">
+                      <span className="rounded-full bg-[#006083] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
                         Em foco
                       </span>
                     )}

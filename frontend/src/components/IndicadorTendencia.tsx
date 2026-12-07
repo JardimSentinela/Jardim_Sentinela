@@ -1,4 +1,10 @@
-import { Clock3, HelpCircle, Minus, TrendingDown, TrendingUp } from 'lucide-react'
+import {
+  MdHelpOutline,
+  MdRemove,
+  MdSchedule,
+  MdTrendingDown,
+  MdTrendingUp,
+} from 'react-icons/md'
 import { informacoesTendencia, normalizarTendencia } from '../types/jardim'
 
 interface IndicadorTendenciaProps {
@@ -19,18 +25,18 @@ export default function IndicadorTendencia({
 
   const Icone =
     normalizada === 'SUBINDO'
-      ? TrendingUp
+      ? MdTrendingUp
       : normalizada === 'DESCENDO'
-        ? TrendingDown
+        ? MdTrendingDown
         : normalizada === 'ESTAVEL'
-          ? Minus
+          ? MdRemove
           : normalizada === 'DESATUALIZADO'
-            ? Clock3
-            : HelpCircle
+            ? MdSchedule
+            : MdHelpOutline
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border border-white/40 px-2.5 py-1 text-xs font-semibold ring-1 ring-black/15 ${className}`}
       style={{ backgroundColor: info.cor, color: info.corTexto }}
       title={info.descricao}
     >

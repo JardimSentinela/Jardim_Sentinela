@@ -64,12 +64,23 @@ export const ESTADOS_ALERTA: readonly NivelAlerta[] = [
   'ALAGADO',
 ]
 
-/** Cores digitais oficiais de cada estado de alerta. */
+/**
+ * Ordem física das luzes do totem, de cima para baixo.
+ * O estado mais crítico fica no topo, como no totem do jardim.
+ */
+export const ESTADOS_TOTEM_JARDIM: readonly NivelAlerta[] = [
+  'ALAGADO',
+  'TRANSBORDANDO',
+  'ENCHENDO',
+  'SECO',
+]
+
+/** Cores digitais oficiais de cada estado de alerta (Guia de Estilo). */
 export const CORES_ESTADO: Record<NivelAlerta, string> = {
-  SECO: '#e4b739',
-  ENCHENDO: '#30e4bc',
-  TRANSBORDANDO: '#005b7f',
-  ALAGADO: '#141781',
+  SECO: '#94630F',
+  ENCHENDO: '#A7FFEA',
+  TRANSBORDANDO: '#006083',
+  ALAGADO: '#122663',
 }
 
 export interface InformacoesAlerta {
@@ -87,6 +98,8 @@ export interface DadosCOP {
   estagioTexto: string
   chuva24hMm: number
   chuvaMax24hMm: number
+  /** Situação do trânsito informada para a cidade. */
+  transitoNaCidade: string
   abrigosAtivos: number
   ultimaAtualizacao: string
 }
@@ -114,7 +127,7 @@ const INFORMACOES_POR_NIVEL: Record<NivelAlerta, Omit<InformacoesAlerta, 'nivel'
     descricao:
       'Sensor do totem físico do Jardim Sentinela identifica nível de água baixo, abaixo do habitual. O jardim segue drenando normalmente e não requer ação imediata.',
     cor: CORES_ESTADO.SECO,
-    corTexto: '#071d41',
+    corTexto: '#FFFFFF',
   },
   ENCHENDO: {
     titulo: 'Enchendo',
@@ -122,7 +135,7 @@ const INFORMACOES_POR_NIVEL: Record<NivelAlerta, Omit<InformacoesAlerta, 'nivel'
     descricao:
       'Sensor do totem físico do Jardim Sentinela identifica nível de água em elevação. A drenagem segue ativa, mas o volume pede acompanhamento nas próximas leituras.',
     cor: CORES_ESTADO.ENCHENDO,
-    corTexto: '#071d41',
+    corTexto: '#333333',
   },
   TRANSBORDANDO: {
     titulo: 'Transbordando',
@@ -130,7 +143,7 @@ const INFORMACOES_POR_NIVEL: Record<NivelAlerta, Omit<InformacoesAlerta, 'nivel'
     descricao:
       'Sensor do totem físico do Jardim Sentinela identifica nível de água acima da capacidade de contenção. A água pode extravasar para a área de circulação; acompanhe o nível e acione a equipe de manutenção.',
     cor: CORES_ESTADO.TRANSBORDANDO,
-    corTexto: '#ffffff',
+    corTexto: '#FFFFFF',
   },
   ALAGADO: {
     titulo: 'Alagado',
@@ -138,7 +151,7 @@ const INFORMACOES_POR_NIVEL: Record<NivelAlerta, Omit<InformacoesAlerta, 'nivel'
     descricao:
       'Sensor do totem físico do Jardim Sentinela identifica nível de água na capacidade máxima de contenção. A água pode transbordar para o entorno; isole a área e acione a equipe responsável.',
     cor: CORES_ESTADO.ALAGADO,
-    corTexto: '#ffffff',
+    corTexto: '#FFFFFF',
   },
 }
 
@@ -224,7 +237,7 @@ export interface InformacoesTendencia {
 const TENDENCIA_INDISPONIVEL: InformacoesTendencia = {
   titulo: 'Indisponível',
   descricao: 'A API não informou a tendência para este jardim.',
-  cor: '#6b7280',
+  cor: '#504E4E',
   corTexto: '#ffffff',
   disponivel: false,
 }
@@ -233,7 +246,7 @@ export const INFORMACOES_TENDENCIA: Record<TendenciaApi, InformacoesTendencia> =
   SUBINDO: {
     titulo: 'Subindo',
     descricao: 'O nível subiu além da tolerância nas leituras mais recentes.',
-    cor: '#005b7f',
+    cor: '#006083',
     corTexto: '#ffffff',
     disponivel: true,
   },
@@ -241,35 +254,35 @@ export const INFORMACOES_TENDENCIA: Record<TendenciaApi, InformacoesTendencia> =
     titulo: 'Estável',
     descricao:
       'A variação entre a primeira e a última leitura ficou dentro da tolerância; não significa que o nível ficou parado.',
-    cor: '#e4b739',
-    corTexto: '#071d41',
+    cor: '#94630F',
+    corTexto: '#ffffff',
     disponivel: true,
   },
   DESCENDO: {
     titulo: 'Descendo',
     descricao: 'O nível desceu além da tolerância nas leituras mais recentes.',
-    cor: '#30e4bc',
-    corTexto: '#071d41',
+    cor: '#A7FFEA',
+    corTexto: '#333333',
     disponivel: true,
   },
   INSUFICIENTE: {
     titulo: 'Poucos dados',
     descricao: 'Ainda não há leituras suficientes para calcular a tendência.',
-    cor: '#6b7280',
+    cor: '#504E4E',
     corTexto: '#ffffff',
     disponivel: true,
   },
   INDETERMINADO: {
     titulo: 'Indeterminado',
     descricao: 'Não foi possível determinar a direção da variação com as leituras disponíveis.',
-    cor: '#6b7280',
+    cor: '#504E4E',
     corTexto: '#ffffff',
     disponivel: true,
   },
   DESATUALIZADO: {
     titulo: 'Sem dados recentes',
     descricao: 'A última leitura recebida está mais antiga que o limite configurado na API.',
-    cor: '#9a3412',
+    cor: '#B92905',
     corTexto: '#ffffff',
     disponivel: true,
   },

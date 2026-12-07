@@ -1,6 +1,10 @@
-import { CalendarDays, Clock3 } from 'lucide-react'
+import { MdCalendarToday, MdSchedule } from 'react-icons/md'
 import IndicadorTendencia from './IndicadorTendencia'
-import { ESTADOS_ALERTA, formatarDataHora } from '../types/jardim'
+import {
+  CORES_ESTADO,
+  ESTADOS_TOTEM_JARDIM,
+  formatarDataHora,
+} from '../types/jardim'
 import type { InformacoesAlerta, JardimResponse } from '../types/jardim'
 
 interface StatusCardProps {
@@ -17,13 +21,13 @@ interface StatusCardProps {
 
 function StatusSkeleton() {
   return (
-    <div className="card flex h-full min-h-[320px] flex-col gap-6 p-4 sm:p-6">
+    <div className="flex min-h-[320px] flex-col gap-6" aria-hidden="true">
       <div className="flex items-center justify-between gap-4">
         <div className="h-7 w-28 animate-pulse rounded-lg bg-[var(--cor-superficie-forte)]" />
         <div className="h-4 w-52 animate-pulse rounded-full bg-[var(--cor-superficie-forte)]" />
       </div>
       <div className="flex gap-6">
-        <div className="h-40 w-14 animate-pulse rounded-full bg-[var(--cor-superficie-forte)]" />
+        <div className="h-40 w-14 animate-pulse rounded-lg bg-[var(--cor-superficie-forte)]" />
         <div className="flex-1 space-y-4 pt-2">
           <div className="h-9 w-3/4 animate-pulse rounded-lg bg-[var(--cor-superficie-forte)]" />
           <div className="h-5 w-1/2 animate-pulse rounded-full bg-[var(--cor-superficie-forte)]" />
@@ -56,7 +60,7 @@ export default function StatusCard({
     return (
       <section
         aria-labelledby="titulo-status-jardim"
-        className={`card flex h-full min-h-[280px] flex-col items-center justify-center gap-4 p-4 text-center sm:p-6 ${className}`}
+        className={`flex min-h-[280px] flex-col items-center justify-center gap-4 p-4 text-center sm:p-6 ${className}`}
       >
         <h2 id="titulo-status-jardim" className="text-xl font-bold">
           {titulo}
@@ -85,40 +89,55 @@ export default function StatusCard({
       style={{ backgroundColor: alerta.cor, color: alerta.corTexto }}
       aria-labelledby="titulo-status-jardim"
     >
-      <header className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-        <h2
-          id="titulo-status-jardim"
-          className="shrink-0 whitespace-nowrap text-2xl font-bold leading-tight"
-          style={{ color: alerta.corTexto }}
-        >
-          Jardim {jardim.jardimId}
-        </h2>
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] opacity-80">
+        Sinalização do Jardim · Totem
+      </p>
+
+      <header className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2
+            id="titulo-status-jardim"
+            className="shrink-0 whitespace-nowrap text-2xl font-bold leading-tight"
+            style={{ color: alerta.corTexto }}
+          >
+            Jardim {jardim.jardimId}
+          </h2>
+          <span
+            className="rounded-full border border-white/40 px-2.5 py-1 text-xs font-bold"
+            style={{ backgroundColor: alerta.cor, color: alerta.corTexto }}
+          >
+            {alerta.titulo}
+          </span>
+        </div>
         <p className="flex max-w-full flex-wrap items-center gap-x-4 gap-y-1 text-xs opacity-80 sm:max-w-[290px] sm:justify-end sm:text-right">
           <span>Informação atualizada em:</span>
           <span className="inline-flex items-center gap-2">
-            <CalendarDays className="h-4 w-4" aria-hidden="true" />
+            <MdCalendarToday className="h-4 w-4" aria-hidden="true" />
             Data {data}
           </span>
           <span className="inline-flex items-center gap-2">
-            <Clock3 className="h-4 w-4" aria-hidden="true" />
+            <MdSchedule className="h-4 w-4" aria-hidden="true" />
             Hora {hora}
           </span>
         </p>
       </header>
 
-      <div className="mt-8 flex flex-1 gap-4 sm:gap-6">
+      <div className="mt-8 flex flex-1 flex-col gap-4 sm:flex-row sm:gap-6">
         <div
-          className="flex h-fit shrink-0 flex-col items-center gap-4 rounded-full bg-white px-3 py-4 shadow-sm"
+          className="flex h-fit shrink-0 flex-col items-center gap-4 rounded-lg border bg-white px-3 py-4"
+          style={{ borderColor: 'rgba(80, 78, 78, 0.4)' }}
           role="img"
-          aria-label={`Estado do jardim: ${alerta.titulo}`}
+          aria-label={`Estado do jardim: ${alerta.titulo}. Totem com as luzes de cima para baixo: Alagado, Transbordando, Enchendo e Seco.`}
         >
-          {ESTADOS_ALERTA.map((nivel) => {
+          {ESTADOS_TOTEM_JARDIM.map((nivel) => {
             const ativo = nivel === alerta.nivel
             return (
               <span
                 key={nivel}
                 className="h-5 w-5 rounded-full"
-                style={{ backgroundColor: ativo ? alerta.cor : '#d1d5db' }}
+                style={{
+                  backgroundColor: ativo ? CORES_ESTADO[nivel] : '#D9D9D9',
+                }}
               />
             )
           })}
@@ -138,7 +157,7 @@ export default function StatusCard({
             <span className="opacity-80">Tendência:</span>
             <IndicadorTendencia tendencia={jardim.tendencia} />
           </div>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed opacity-80">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed opacity-90">
             {alerta.descricao}
           </p>
         </div>
@@ -151,7 +170,7 @@ export default function StatusCard({
             <button
               type="button"
               onClick={onTentarNovamente}
-              className="rounded-full border border-current px-3 py-1 font-semibold hover:bg-black/10"
+              className="rounded-full border border-current px-3 py-1 font-semibold hover:bg-black/5"
             >
               Tentar novamente
             </button>

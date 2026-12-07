@@ -10,7 +10,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { ArrowUp, Check, ChevronDown, Download, RefreshCw } from 'lucide-react'
+import {
+  MdArrowUpward,
+  MdCheck,
+  MdDownload,
+  MdRefresh,
+  MdTune,
+} from 'react-icons/md'
 import RotuloBarra from './RotuloBarra'
 import { calcularDominioEixoY } from './historicoChartUtils'
 import { NIVEL_MAXIMO_JARDIM_CM, formatarDataHora } from '../types/jardim'
@@ -22,7 +28,7 @@ interface HistoricoChartProps {
   historico: Leitura[]
   loading?: boolean
   className?: string
-  /** Cor do estado atual, usada para destacar a leitura mais recente. */
+  /** Cor da leitura mais recente. Padrão: verde oficial do Figma (#05B911). */
   corDestaque?: string
   /** Erro retornado pela API ao buscar os dados do jardim ou histórico. */
   error?: Error | null
@@ -60,7 +66,7 @@ export default function HistoricoChart({
   historico,
   loading = false,
   className = '',
-  corDestaque = '#005b7f',
+  corDestaque = '#05B911',
   error = null,
   onTentarNovamente,
 }: HistoricoChartProps) {
@@ -149,39 +155,41 @@ export default function HistoricoChart({
 
   if (loading) {
     return (
-      <section className={`card p-4 sm:p-6 ${className}`}>
-        <div className="flex items-center justify-between gap-4">
-          <div className="h-6 w-80 max-w-full animate-pulse rounded-lg bg-[var(--cor-superficie-forte)]" />
-          <div className="h-9 w-44 animate-pulse rounded-full bg-[var(--cor-superficie-forte)]" />
+      <section className={className}>
+        <div className="card p-4 sm:p-6">
+          <div className="flex items-center justify-between gap-4">
+            <div className="h-6 w-80 max-w-full animate-pulse rounded-lg bg-[var(--cor-superficie-forte)]" />
+            <div className="h-9 w-44 animate-pulse rounded-full bg-[var(--cor-superficie-forte)]" />
+          </div>
+          <div className="mt-6 h-[320px] animate-pulse rounded-xl bg-[var(--cor-superficie-forte)]/60" />
         </div>
-        <div className="mt-6 h-[320px] animate-pulse rounded-xl bg-[var(--cor-superficie-forte)]/60" />
       </section>
     )
   }
 
   return (
     <section
-      className={`card p-4 sm:p-6 ${className}`}
+      className={className}
       aria-labelledby="titulo-historico"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 id="titulo-historico" className="text-xl font-bold">
-            Histórico de Variação do Nível da Água
-          </h2>
-          <p className="mt-1 text-sm text-[var(--cor-texto-suave)]">
-            {textoResumo}
-          </p>
-        </div>
+      <div>
+        <h2 id="titulo-historico" className="titulo-secao text-xl font-bold">
+          Histórico de Variação do Nível da Água
+        </h2>
+        <p className="titulo-secao mt-1 text-sm opacity-80">
+          {textoResumo}
+        </p>
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="card mt-4 p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {error && pontos.length > 0 && onTentarNovamente && (
             <button
               type="button"
               onClick={onTentarNovamente}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--cor-borda)] px-3 py-1.5 text-xs font-medium text-[var(--cor-texto)] hover:bg-[var(--cor-superficie-suave)]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-1.5 text-xs font-medium text-[var(--cor-texto)] hover:bg-[var(--cor-superficie-suave)]"
             >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <MdRefresh className="h-4 w-4" aria-hidden="true" />
               Tentar novamente
             </button>
           )}
@@ -192,13 +200,12 @@ export default function HistoricoChart({
               onClick={() => setMenuAberto((aberto) => !aberto)}
               aria-haspopup="listbox"
               aria-expanded={menuAberto}
-              className="inline-flex items-center gap-2 rounded-full bg-[#071d41] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0d2a5c] dark:bg-white dark:text-[#071d41] dark:hover:bg-[#e6f7ff]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#747272] py-1.5 pl-1.5 pr-4 text-sm font-semibold text-white transition-colors hover:bg-[#666464]"
             >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#333333]">
+                <MdTune className="h-4 w-4" aria-hidden="true" />
+              </span>
               {janelaAtual.rotulo}
-              <ChevronDown
-                className={`h-4 w-4 transition-transform ${menuAberto ? 'rotate-180' : ''}`}
-                aria-hidden="true"
-              />
             </button>
 
             {menuAberto && (
@@ -227,7 +234,7 @@ export default function HistoricoChart({
                       >
                         {opcao.rotulo}
                         {selecionado && (
-                          <Check className="h-4 w-4" aria-hidden="true" />
+                          <MdCheck className="h-4 w-4" aria-hidden="true" />
                         )}
                       </button>
                     </li>
@@ -241,131 +248,135 @@ export default function HistoricoChart({
             type="button"
             onClick={baixarHistorico}
             disabled={pontos.length === 0}
-            className="inline-flex items-center gap-2 rounded-full bg-[#ededed] px-4 py-2 text-sm font-semibold text-[#071d41] transition-colors hover:bg-[#e2e2e2] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
+            className="inline-flex items-center gap-2 rounded-full bg-[#E3E3E3] py-1.5 pl-1.5 pr-4 text-sm font-semibold text-[#333333] transition-colors hover:bg-[#d6d6d6] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Download className="h-4 w-4" aria-hidden="true" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#333333]">
+              <MdDownload className="h-4 w-4" aria-hidden="true" />
+            </span>
             Baixar Histórico
           </button>
         </div>
-      </div>
 
-      {error && pontos.length === 0 ? (
-        <div className="mt-6 flex h-[320px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[#f0b7a1] bg-[#fff4ef]/40 p-4 text-center dark:border-[#7c2d12] dark:bg-[#3b1c12]/20">
-          <p className="text-sm font-semibold text-[#9a3412] dark:text-[#fdba74]">
-            Não foi possível carregar o histórico
-          </p>
-          <p className="max-w-md text-xs text-[var(--cor-texto-suave)]">
-            {error.message}
-          </p>
-          {onTentarNovamente && (
-            <button
-              type="button"
-              onClick={onTentarNovamente}
-              className="mt-1 rounded-full border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-4 py-1.5 text-xs font-medium text-[var(--cor-texto)] hover:bg-[var(--cor-superficie-suave)]"
-            >
-              Tentar novamente
-            </button>
-          )}
-        </div>
-      ) : pontos.length === 0 ? (
-        <div className="mt-6 flex h-[320px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--cor-borda)] text-center">
-          <p className="text-sm font-medium text-[var(--cor-texto)]">
-            Sem leituras para exibir
-          </p>
-          <p className="max-w-sm text-xs text-[var(--cor-texto-suave)]">
-            O histórico aparece aqui assim que a API registrar leituras deste
-            jardim.
-          </p>
-        </div>
-      ) : (
-        <div className="mt-6 overflow-x-auto pb-1">
-          <div className="relative" style={{ minWidth: `${larguraMinima}px` }}>
-            <ArrowUp
-              className="pointer-events-none absolute left-[64px] top-3 h-3.5 w-3.5 -translate-x-1/2 text-[var(--cor-texto-suave)]"
-              aria-hidden="true"
-            />
-            <div className="h-[320px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={pontos}
-                  margin={{ top: 28, right: 8, left: 0, bottom: 0 }}
-                  barCategoryGap="28%"
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 6"
-                    vertical={false}
-                    stroke="var(--cor-borda)"
-                  />
-                  <XAxis
-                    dataKey="rotulo"
-                    tickLine={false}
-                    axisLine={{ stroke: 'var(--cor-borda)' }}
-                    tick={{ fill: 'var(--cor-texto-suave)', fontSize: 11 }}
-                    interval={0}
-                  />
-                  <YAxis
-                    width={64}
-                    domain={[0, dominioMax]}
-                    ticks={dominioMax === NIVEL_MAXIMO_JARDIM_CM ? TICKS_Y : undefined}
-                    tickLine={false}
-                    axisLine={{ stroke: 'var(--cor-borda)' }}
-                    tick={{ fill: 'var(--cor-texto-suave)', fontSize: 11 }}
-                    tickFormatter={(valor) => `${valor} cm`}
-                  />
-                  <Tooltip
-                    cursor={{ fill: 'rgba(76, 199, 251, 0.10)' }}
-                    content={({ active, payload }) => {
-                      if (!active || !payload?.length) {
-                        return null
-                      }
-                      const ponto = payload[0]?.payload as PontoHistorico | undefined
-                      if (!ponto) {
-                        return null
-                      }
-                      return (
-                        <div className="rounded-lg border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 shadow-lg">
-                          <p className="text-xs font-medium text-[var(--cor-texto-suave)]">
-                            {ponto.dataHora}
-                          </p>
-                          <p className="mt-0.5 text-sm font-semibold text-[var(--cor-texto-forte)]">
-                            {ponto.nivelCm.toLocaleString('pt-BR', {
-                              maximumFractionDigits: 1,
-                            })}{' '}
-                            cm
-                          </p>
-                        </div>
-                      )
-                    }}
-                  />
-                  <Bar
-                    dataKey="nivelCm"
-                    name="Nível da água"
-                    radius={[4, 4, 0, 0]}
-                    maxBarSize={56}
-                    activeBar={{ fill: corDestaque }}
-                    isAnimationActive={false}
+        <div className="mt-4">
+        {error && pontos.length === 0 ? (
+          <div className="flex h-[320px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[#f0b7a1] bg-[#fff4ef]/40 p-4 text-center">
+            <p className="text-sm font-semibold text-[#9a3412]">
+              Não foi possível carregar o histórico
+            </p>
+            <p className="max-w-md text-xs text-[var(--cor-texto-suave)]">
+              {error.message}
+            </p>
+            {onTentarNovamente && (
+              <button
+                type="button"
+                onClick={onTentarNovamente}
+                className="mt-1 rounded-full border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-4 py-1.5 text-xs font-medium text-[var(--cor-texto)] hover:bg-[var(--cor-superficie-suave)]"
+              >
+                Tentar novamente
+              </button>
+            )}
+          </div>
+        ) : pontos.length === 0 ? (
+          <div className="flex h-[320px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--cor-borda)] text-center">
+            <p className="text-sm font-medium text-[var(--cor-texto)]">
+              Sem leituras para exibir
+            </p>
+            <p className="max-w-sm text-xs text-[var(--cor-texto-suave)]">
+              O histórico aparece aqui assim que a API registrar leituras deste
+              jardim.
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto pb-1">
+            <div className="relative" style={{ minWidth: `${larguraMinima}px` }}>
+              <MdArrowUpward
+                className="pointer-events-none absolute left-[64px] top-3 h-3.5 w-3.5 -translate-x-1/2 text-[var(--cor-texto-suave)]"
+                aria-hidden="true"
+              />
+              <div className="h-[320px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={pontos}
+                    margin={{ top: 28, right: 8, left: 0, bottom: 0 }}
+                    barCategoryGap="28%"
                   >
-                    <LabelList
-                      dataKey="nivelCm"
-                      content={<RotuloBarra sufixo="cm" />}
+                    <CartesianGrid
+                      strokeDasharray="3 6"
+                      vertical={false}
+                      stroke="var(--cor-borda)"
                     />
-                    {pontos.map((ponto, indice) => (
-                      <Cell
-                        key={ponto.id}
-                        fill={
-                          indice === pontos.length - 1
-                            ? corDestaque
-                            : 'var(--cor-barra-neutra)'
+                    <XAxis
+                      dataKey="rotulo"
+                      tickLine={false}
+                      axisLine={{ stroke: 'var(--cor-borda)' }}
+                      tick={{ fill: 'var(--cor-texto-suave)', fontSize: 11 }}
+                      interval={0}
+                    />
+                    <YAxis
+                      width={64}
+                      domain={[0, dominioMax]}
+                      ticks={dominioMax === NIVEL_MAXIMO_JARDIM_CM ? TICKS_Y : undefined}
+                      tickLine={false}
+                      axisLine={{ stroke: 'var(--cor-borda)' }}
+                      tick={{ fill: 'var(--cor-texto-suave)', fontSize: 11 }}
+                      tickFormatter={(valor) => `${valor} cm`}
+                    />
+                    <Tooltip
+                      cursor={{ fill: 'rgba(80, 78, 78, 0.4)' }}
+                      content={({ active, payload }) => {
+                        if (!active || !payload?.length) {
+                          return null
                         }
+                        const ponto = payload[0]?.payload as PontoHistorico | undefined
+                        if (!ponto) {
+                          return null
+                        }
+                        return (
+                          <div className="rounded-lg border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 shadow-lg">
+                            <p className="text-xs font-medium text-[var(--cor-texto-suave)]">
+                              {ponto.dataHora}
+                            </p>
+                            <p className="mt-0.5 text-sm font-semibold text-[var(--cor-texto-forte)]">
+                              {ponto.nivelCm.toLocaleString('pt-BR', {
+                                maximumFractionDigits: 1,
+                              })}{' '}
+                              cm
+                            </p>
+                          </div>
+                        )
+                      }}
+                    />
+                    <Bar
+                      dataKey="nivelCm"
+                      name="Nível da água"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={56}
+                      activeBar={{ fill: corDestaque }}
+                      isAnimationActive={false}
+                    >
+                      <LabelList
+                        dataKey="nivelCm"
+                        content={<RotuloBarra sufixo="cm" />}
                       />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+                      {pontos.map((ponto, indice) => (
+                        <Cell
+                          key={ponto.id}
+                          fill={
+                            indice === pontos.length - 1
+                              ? corDestaque
+                              : 'var(--cor-barra-neutra)'
+                          }
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </div>
           </div>
+        )}
         </div>
-      )}
+      </div>
     </section>
   )
 }
