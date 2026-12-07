@@ -315,7 +315,7 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
 
       <section aria-labelledby="titulo-chuvas">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="titulo-chuvas" className="text-xl font-bold text-white">
+          <h2 id="titulo-chuvas" className="titulo-secao text-xl font-bold">
             Histórico de Variação do Nível de Chuvas
           </h2>
           <div className="ml-auto flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">

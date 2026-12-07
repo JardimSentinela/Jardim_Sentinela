@@ -78,11 +78,14 @@ function App() {
   const [temaEscuro, setTemaEscuro] = useState<boolean>(lerTemaInicial)
   const [abas, setAbas] = useState<AbaPainel[]>(ABAS_INICIAIS)
   const [abaAtivaId, setAbaAtivaId] = useState('jardim')
-  const [jardimSelecionado, setJardimSelecionado] = useState<JardimId>('J01')
+  const [jardinsPorAba, setJardinsPorAba] = useState<Record<string, JardimId>>({
+    jardim: 'J01',
+  })
   const [busca, setBusca] = useState('')
   const [buscaAberta, setBuscaAberta] = useState(false)
   const areaBuscaRef = useRef<HTMLDivElement>(null)
   const contadorPainelRef = useRef(0)
+  const jardimSelecionado = jardinsPorAba[abaAtivaId] ?? 'J01'
 
   const {
     jardim,
@@ -136,7 +139,7 @@ function App() {
   const conectado = !erroJardim && !errorRede && !verificandoConexao
 
   function selecionarJardim(id: JardimId) {
-    setJardimSelecionado(id)
+    setJardinsPorAba((atuais) => ({ ...atuais, [abaAtivaId]: id }))
     setBusca('')
     setBuscaAberta(false)
   }
@@ -157,6 +160,12 @@ function App() {
   }
 
   function trocarAba(id: string) {
+    const aba = abas.find((item) => item.id === id)
+    if (aba?.tipo === 'jardim') {
+      setJardinsPorAba((atuais) =>
+        atuais[id] ? atuais : { ...atuais, [id]: jardimSelecionado },
+      )
+    }
     setAbaAtivaId(id)
     setBuscaAberta(false)
   }
@@ -182,12 +191,23 @@ function App() {
       inicial: false,
     }
     setAbas((atuais) => [...atuais, novaAba])
+    if (tipo === 'jardim') {
+      setJardinsPorAba((atuais) => ({
+        ...atuais,
+        [novaAba.id]: jardimSelecionado,
+      }))
+    }
     setAbaAtivaId(novaAba.id)
   }
 
   function removerPainel(id: string) {
     const removidas = abas.filter((aba) => aba.id !== id)
     setAbas(removidas)
+    setJardinsPorAba((atuais) => {
+      const proximas = { ...atuais }
+      delete proximas[id]
+      return proximas
+    })
     if (abaAtivaId === id) {
       setAbaAtivaId(removidas[removidas.length - 1]?.id ?? 'jardim')
     }
