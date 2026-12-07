@@ -196,7 +196,7 @@ export default function HistoricoChart({
   return (
     <section className={className} aria-labelledby="titulo-historico">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="titulo-historico" className="text-xl font-bold text-white">
+        <h2 id="titulo-historico" className="titulo-secao text-xl font-bold">
           Histórico de Variação do Nível da Água
         </h2>
         <div className="ml-auto flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">

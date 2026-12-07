@@ -339,6 +339,12 @@ function App() {
               </div>
             </section>
 
+            <DadosJardimCard
+              jardim={jardim}
+              loading={loading && !jardim}
+              className="mb-6"
+            />
+
             <RedeJardins
               itens={itensRede}
               loading={loadingRede}
@@ -349,12 +355,6 @@ function App() {
                 void refetchRede()
                 void refetch()
               }}
-              className="mb-6"
-            />
-
-            <DadosJardimCard
-              jardim={jardim}
-              loading={loading && !jardim}
               className="mb-6"
             />
 
