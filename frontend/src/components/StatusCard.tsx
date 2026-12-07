@@ -136,7 +136,7 @@ export default function StatusCard({
                 key={nivel}
                 className="h-5 w-5 rounded-full"
                 style={{
-                  backgroundColor: ativo ? CORES_ESTADO[nivel] : '#F8F8F8',
+                  backgroundColor: ativo ? CORES_ESTADO[nivel] : '#D9D9D9',
                 }}
               />
             )

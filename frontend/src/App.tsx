@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { MdClose, MdSearch, MdTune } from 'react-icons/md'
+import { MdClose, MdKeyboardArrowDown, MdSearch, MdTune } from 'react-icons/md'
 import Navbar from './components/Navbar'
 import type { AbaPainel, TipoPainel } from './components/Navbar'
 import StatusCard from './components/StatusCard'
@@ -220,19 +220,25 @@ function App() {
                   <MdTune className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <span className="text-sm">Selecione o Jardim</span>
-                <select
-                  value={jardimSelecionado}
-                  onChange={(evento) =>
-                    selecionarJardim(evento.target.value as JardimId)
-                  }
-                  className="cursor-pointer appearance-none bg-transparent text-sm font-semibold text-[var(--cor-pill-texto)] focus:outline-none"
-                >
-                  {JARDINS_DISPONIVEIS.map((id) => (
-                    <option key={id} value={id}>
-                      {id}
-                    </option>
-                  ))}
-                </select>
+                <span className="relative inline-flex items-center">
+                  <select
+                    value={jardimSelecionado}
+                    onChange={(evento) =>
+                      selecionarJardim(evento.target.value as JardimId)
+                    }
+                    className="cursor-pointer appearance-none bg-transparent pr-5 text-sm font-semibold text-[var(--cor-pill-texto)] focus:outline-none"
+                  >
+                    {JARDINS_DISPONIVEIS.map((id) => (
+                      <option key={id} value={id}>
+                        {id}
+                      </option>
+                    ))}
+                  </select>
+                  <MdKeyboardArrowDown
+                    className="pointer-events-none absolute right-0 h-5 w-5"
+                    aria-hidden="true"
+                  />
+                </span>
               </label>
 
               <div className="sm:ml-auto">

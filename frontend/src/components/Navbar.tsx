@@ -93,7 +93,7 @@ export default function Navbar({
           <div className="flex items-center gap-4">
             <img src={logo1} alt="Logo Jardim Sentinela" className="h-10 w-10" />
             <div>
-              <div className="font-display text-lg font-bold leading-tight">
+              <div className="font-display text-lg font-bold leading-tight text-[var(--cor-texto-forte)]">
                 Jardim Sentinela
               </div>
               <p className="text-sm text-[var(--cor-texto-suave)]">
@@ -126,7 +126,9 @@ export default function Navbar({
               aria-label="Alternar entre modo claro e escuro"
               onClick={() => onDefinirTema(!temaEscuro)}
               className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                temaEscuro ? 'bg-[#071D41]' : 'bg-[#F8F8F8]'
+                temaEscuro
+                  ? 'border-2 border-[#333333] bg-[#4F4A62]'
+                  : 'border-2 border-[#333333] bg-[#F8F8F8]'
               }`}
             >
               <span

@@ -5,12 +5,10 @@ import {
   MdWaterDrop,
 } from 'react-icons/md'
 import {
-  alertaDoJardim,
-  CORES_ESTADO,
   formatarDataHora,
   NIVEL_MAXIMO_JARDIM_CM,
 } from '../types/jardim'
-import type { JardimResponse, NivelAlerta } from '../types/jardim'
+import type { JardimResponse } from '../types/jardim'
 
 interface DadosJardimCardProps {
   jardim: JardimResponse | null
@@ -25,13 +23,8 @@ interface DadosJardimCardProps {
  * de alerta continuam vindo dos tipos compartilhados.
  */
 const LIMITE_EXIBIDO_CM = NIVEL_MAXIMO_JARDIM_CM
-
-const CORES_BARRA_NIVEL: Record<NivelAlerta, string> = {
-  SECO: CORES_ESTADO.SECO,
-  ENCHENDO: CORES_ESTADO.ENCHENDO,
-  TRANSBORDANDO: CORES_ESTADO.TRANSBORDANDO,
-  ALAGADO: CORES_ESTADO.ALAGADO,
-}
+const COR_NIVEL_AGUA = '#05B911'
+const COR_BATERIA = '#94630F'
 
 function formatarDecimal(valor: number, casas: number): string {
   return valor.toLocaleString('pt-BR', {
@@ -123,13 +116,6 @@ export default function DadosJardimCard({
   const bateria = Math.min(100, Math.max(0, jardim.bateria))
   const percentualNivel = (nivelCm / LIMITE_EXIBIDO_CM) * 100
   const acimaDaEscala = nivelCm > LIMITE_EXIBIDO_CM
-  const alerta = alertaDoJardim(jardim)
-  const corBateria =
-    bateria <= 30
-      ? CORES_ESTADO.ALAGADO
-      : bateria < 60
-        ? CORES_ESTADO.SECO
-        : CORES_ESTADO.ENCHENDO
   const { data, hora } = formatarDataHora(jardim.ultimaLeituraEm ?? '')
   const temData = data !== '--'
   const rotuloAtualizacao = temData
@@ -179,7 +165,7 @@ export default function DadosJardimCard({
             <div className="mt-2">
               <BarraProgresso
                 percentual={percentualNivel}
-                cor={CORES_BARRA_NIVEL[alerta.nivel]}
+                cor={COR_NIVEL_AGUA}
                 rotulo="Nível de água"
               />
               <div className="mt-2 flex items-center justify-between text-xs text-[var(--cor-texto-suave)]">
@@ -208,7 +194,7 @@ export default function DadosJardimCard({
             <div className="mt-2">
               <BarraProgresso
                 percentual={bateria}
-                cor={corBateria}
+                cor={COR_BATERIA}
                 rotulo="Carga da bateria"
               />
               <div className="mt-2 flex items-center justify-between text-xs text-[var(--cor-texto-suave)]">

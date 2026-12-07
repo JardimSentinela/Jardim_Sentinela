@@ -20,7 +20,6 @@ import {
 import type { IconType } from 'react-icons'
 import RotuloBarra from './RotuloBarra'
 import {
-  CORES_ESTADO,
   formatarDataHora,
 } from '../types/jardim'
 import type { DadosCOP, NivelAlerta } from '../types/jardim'
@@ -48,36 +47,36 @@ const ESTAGIOS_COP: readonly EstagioCOP[] = [
   {
     id: 'normalidade',
     rotulo: 'Normalidade',
-    cor: CORES_ESTADO.SECO,
-    corTexto: '#333333',
+    cor: '#279611',
+    corTexto: '#FFFFFF',
     descricao:
       'Não há ocorrências nem probabilidade de mudança meteorológica significativa. Situação de baixo risco para a população.',
   },
   {
     id: 'mobilizacao',
     rotulo: 'Mobilização',
-    cor: CORES_ESTADO.ENCHENDO,
+    cor: '#68FF4A',
     corTexto: '#333333',
     descricao: 'Equipes mobilizadas para acompanhar as condições e atender possíveis ocorrências.',
   },
   {
     id: 'atencao',
     rotulo: 'Atenção',
-    cor: CORES_ESTADO.TRANSBORDANDO,
+    cor: '#FFED4A',
     corTexto: '#333333',
     descricao: 'As condições exigem acompanhamento frequente e avaliação dos riscos.',
   },
   {
     id: 'alerta',
     rotulo: 'Alerta',
-    cor: CORES_ESTADO.ALAGADO,
-    corTexto: '#ffffff',
+    cor: '#FFAB51',
+    corTexto: '#000000',
     descricao: 'O risco está elevado. Acompanhe os avisos e siga as orientações oficiais.',
   },
   {
     id: 'alerta-maximo',
     rotulo: 'Alerta Máximo',
-    cor: CORES_ESTADO.ALAGADO,
+    cor: '#CF0000',
     corTexto: '#ffffff',
     descricao: 'Situação de risco crítico. Siga as orientações oficiais e evite áreas afetadas.',
   },
@@ -117,24 +116,31 @@ function MetricaRapida({
   valor,
   unidade,
   atualizacao,
+  corFundo,
 }: {
   icone: IconType
   rotulo: string
   valor: string
   unidade?: string
   atualizacao: string
+  corFundo: string
 }) {
   return (
-    <article className="card flex min-h-full flex-col p-4">
-      <div className="flex items-center justify-between gap-4">
-        <p className="font-semibold text-[var(--cor-texto-forte)]">{rotulo}</p>
-        <Icone className="h-6 w-6 shrink-0 text-[var(--cor-texto-forte)]" aria-hidden="true" />
+    <article
+      className="flex min-h-full flex-col justify-between rounded-2xl p-4 text-white shadow-[0px_4px_4px_0px_rgba(51,51,51,0.1)] sm:p-5"
+      style={{ backgroundColor: corFundo }}
+    >
+      <div className="flex items-start gap-4">
+        <Icone className="h-10 w-10 shrink-0 text-white" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-white">{rotulo}</p>
+          <p className="mt-3 flex flex-wrap items-baseline gap-2 text-white">
+            <span className="font-bold tabular-nums text-[32px]">{valor}</span>
+            {unidade && <span className="font-semibold">{unidade}</span>}
+          </p>
+        </div>
       </div>
-      <p className="mt-4 flex flex-1 items-baseline gap-2 text-[var(--cor-texto-forte)]">
-        <span className="font-bold tabular-nums text-[32px]">{valor}</span>
-        {unidade && <span className="font-semibold">{unidade}</span>}
-      </p>
-      <p className="mt-4 border-t border-[var(--cor-borda)] pt-4 text-sm text-[var(--cor-texto-suave)]">
+      <p className="mt-4 border-t border-white/30 pt-3 text-sm text-white">
         Última atualização: {atualizacao}
       </p>
     </article>
@@ -148,6 +154,7 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
   const indiceAtual = INDICE_ESTAGIO_POR_NIVEL[cop.estagio] ?? 0
   const estagioAtual = ESTAGIOS_COP[indiceAtual]
   const estagiosTotem = [...ESTAGIOS_COP].reverse()
+  const corDemaisCards = cop.estagio === 'SECO' ? '#279611' : '#8A5412'
   const dadosSemestre = useMemo(() => {
     const inicio = semestre === '1' ? 0 : 6
     return DADOS_CHUVA.filter(
@@ -215,7 +222,7 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
                       key={estagio.id}
                       className="h-5 w-5 rounded-full"
                       style={{
-                        backgroundColor: ativo ? estagio.cor : '#F8F8F8',
+                        backgroundColor: ativo ? estagio.cor : '#D9D9D9',
                       }}
                     />
                   )
@@ -264,6 +271,7 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
               valor={formatarDecimal(cop.chuva24hMm)}
               unidade="mm"
               atualizacao={data === '--' ? '--' : `${data} · ${hora}`}
+              corFundo="#504E4E"
             />
             <MetricaRapida
               icone={MdThunderstorm}
@@ -271,12 +279,14 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
               valor={formatarDecimal(cop.chuvaMax24hMm)}
               unidade="mm"
               atualizacao={data === '--' ? '--' : `${data} · ${hora}`}
+              corFundo={corDemaisCards}
             />
             <MetricaRapida
               icone={MdTraffic}
               rotulo="Trânsito na Cidade"
               valor={cop.transitoNaCidade}
               atualizacao={data === '--' ? '--' : `${data} · ${hora}`}
+              corFundo={corDemaisCards}
             />
             <MetricaRapida
               icone={MdHome}
@@ -284,6 +294,7 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
               valor={String(cop.abrigosAtivos)}
               unidade="Ativos"
               atualizacao={data === '--' ? '--' : `${data} · ${hora}`}
+              corFundo={corDemaisCards}
             />
           </div>
         </div>

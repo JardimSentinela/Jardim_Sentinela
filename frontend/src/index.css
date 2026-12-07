@@ -6,76 +6,76 @@
   :root {
     color-scheme: light;
     /* Canvas e superfícies — Guia de Estilo */
-    --cor-fundo: #ffffff;
+    --cor-fundo: #f4f4f4;
     --cor-superficie: #ffffff;
-    --cor-superficie-suave: #f8f8f8;
-    --cor-superficie-forte: #f8f8f8;
+    --cor-superficie-suave: #f4f4f4;
+    --cor-superficie-forte: #e3e3e3;
 
     /* Texto — Guia de Estilo */
     --cor-texto: #333333;
     --cor-texto-forte: #333333;
-    --cor-texto-suave: #333333;
+    --cor-texto-suave: #504e4e;
     /* Títulos de seção diretamente sobre o fundo da página. */
     --cor-titulo-secao: #333333;
 
     /* Estrutura */
-    --cor-borda: rgba(51, 51, 51, 0.2);
-    --cor-borda-forte: rgba(51, 51, 51, 0.4);
-    --cor-borda-busca: rgba(51, 51, 51, 0.7);
-    --cor-trilha: #f8f8f8;
-    --cor-barra-neutra: #333333;
-    --cor-barra-destaque: #4cc7f8;
+    --cor-borda: rgba(80, 78, 78, 0.2);
+    --cor-borda-forte: rgba(80, 78, 78, 0.4);
+    --cor-borda-busca: rgba(80, 78, 78, 0.7);
+    --cor-trilha: rgba(217, 217, 217, 0.4);
+    --cor-barra-neutra: #b2b1b1;
+    --cor-barra-destaque: #05b911;
 
     /* Dados */
-    --cor-barra-agua: #4cc7f8;
-    --cor-barra-agua-suave: #f8f8f8;
+    --cor-barra-agua: #05b911;
+    --cor-barra-agua-suave: #b2b1b1;
 
     /* Paleta oficial dos estados */
-    --cor-seco: #e4b739;
-    --cor-enchendo: #39e4bc;
-    --cor-transbordando: #4cc7f8;
-    --cor-alagado: #1417b1;
+    --cor-seco: #94630f;
+    --cor-enchendo: #a7ffea;
+    --cor-transbordando: #006083;
+    --cor-alagado: #122663;
     --cor-acento: #333333;
 
     /* Pill de filtro no Modo Claro */
-    --cor-pill-fundo: #333333;
+    --cor-pill-fundo: #747272;
     --cor-pill-texto: #ffffff;
     --cor-pill-circulo: #ffffff;
     --cor-pill-circulo-icone: #333333;
 
-    --cor-foco: #4cc7f8;
+    --cor-foco: #006083;
     --cor-sombra: 51 51 51;
   }
 
   .dark {
     color-scheme: dark;
-    --cor-fundo: #071d41;
+    --cor-fundo: #4f4a62;
     --cor-superficie: #ffffff;
-    --cor-superficie-suave: #f8f8f8;
-    --cor-superficie-forte: #f8f8f8;
+    --cor-superficie-suave: #f4f4f4;
+    --cor-superficie-forte: #e3e3e3;
 
-    --cor-texto: #ffffff;
-    --cor-texto-forte: #ffffff;
-    --cor-texto-suave: #ffffff;
+    --cor-texto: #333333;
+    --cor-texto-forte: #333333;
+    --cor-texto-suave: #504e4e;
     --cor-titulo-secao: #ffffff;
 
-    --cor-borda: rgba(255, 255, 255, 0.4);
-    --cor-borda-forte: rgba(255, 255, 255, 0.7);
-    --cor-borda-busca: rgba(255, 255, 255, 0.7);
-    --cor-trilha: #f8f8f8;
-    --cor-barra-neutra: #333333;
-    --cor-barra-destaque: #4cc7f8;
+    --cor-borda: rgba(80, 78, 78, 0.2);
+    --cor-borda-forte: rgba(80, 78, 78, 0.4);
+    --cor-borda-busca: rgba(80, 78, 78, 0.7);
+    --cor-trilha: rgba(217, 217, 217, 0.4);
+    --cor-barra-neutra: #b2b1b1;
+    --cor-barra-destaque: #05b911;
 
-    --cor-barra-agua: #4cc7f8;
-    --cor-barra-agua-suave: #f8f8f8;
+    --cor-barra-agua: #05b911;
+    --cor-barra-agua-suave: #b2b1b1;
 
     /* Pill 'Selecione o Jardim' no fundo escuro do guia. */
-    --cor-pill-fundo: #333333;
-    --cor-pill-texto: #ffffff;
-    --cor-pill-circulo: #ffffff;
-    --cor-pill-circulo-icone: #333333;
+    --cor-pill-fundo: #ffffff;
+    --cor-pill-texto: #333333;
+    --cor-pill-circulo: #333333;
+    --cor-pill-circulo-icone: #ffffff;
 
-    --cor-foco: #39e4bc;
+    --cor-foco: #a7ffea;
     --cor-sombra: 51 51 51;
   }
 
@@ -155,10 +155,10 @@
   .dark header {
     --cor-texto: #333333;
     --cor-texto-forte: #333333;
-    --cor-texto-suave: #333333;
-    --cor-borda: rgba(51, 51, 51, 0.2);
-    --cor-borda-forte: rgba(51, 51, 51, 0.4);
-    --cor-borda-busca: rgba(51, 51, 51, 0.7);
+    --cor-texto-suave: #504e4e;
+    --cor-borda: rgba(80, 78, 78, 0.2);
+    --cor-borda-forte: rgba(80, 78, 78, 0.4);
+    --cor-borda-busca: rgba(80, 78, 78, 0.7);
   }
 }
 
