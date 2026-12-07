@@ -1,24 +1,36 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
+  MdAdd,
   MdCalendarToday,
+  MdClose,
   MdDarkMode,
   MdLightMode,
   MdSchedule,
 } from 'react-icons/md'
 import logo1 from '../../assets/logo1.svg'
 
-export type AbaPainel = 'jardim' | 'cop'
+export type TipoPainel = 'jardim' | 'cop'
+
+export interface AbaPainel {
+  id: string
+  tipo: TipoPainel
+  rotulo: string
+  inicial: boolean
+}
 
 interface NavbarProps {
   temaEscuro: boolean
   onDefinirTema: (escuro: boolean) => void
-  abaAtiva: AbaPainel
-  onMudarAba: (aba: AbaPainel) => void
+  abas: AbaPainel[]
+  abaAtivaId: string
+  onMudarAba: (id: string) => void
+  onAdicionarPainel: (tipo: TipoPainel) => void
+  onRemoverPainel: (id: string) => void
 }
 
-const ABAS: Array<{ id: AbaPainel; rotulo: string }> = [
-  { id: 'jardim', rotulo: 'Painel Jardim Sentinela' },
-  { id: 'cop', rotulo: 'Painel COP' },
+const OPCOES_PAINEL: Array<{ tipo: TipoPainel; rotulo: string }> = [
+  { tipo: 'jardim', rotulo: 'Painel Jardim Sentinela' },
+  { tipo: 'cop', rotulo: 'Painel COP' },
 ]
 
 function doisDigitos(valor: number): string {
@@ -49,50 +61,62 @@ function useAgora(): Date {
 export default function Navbar({
   temaEscuro,
   onDefinirTema,
-  abaAtiva,
+  abas,
+  abaAtivaId,
   onMudarAba,
+  onAdicionarPainel,
+  onRemoverPainel,
 }: NavbarProps) {
   const agora = useAgora()
+  const [menuAdicionarAberto, setMenuAdicionarAberto] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    function aoClicarFora(evento: MouseEvent) {
+      if (!menuRef.current?.contains(evento.target as Node)) {
+        setMenuAdicionarAberto(false)
+      }
+    }
+    document.addEventListener('mousedown', aoClicarFora)
+    return () => document.removeEventListener('mousedown', aoClicarFora)
+  }, [])
+
+  function adicionar(tipo: TipoPainel) {
+    onAdicionarPainel(tipo)
+    setMenuAdicionarAberto(false)
+  }
 
   return (
     <header className="border-b border-[var(--cor-borda)] bg-[var(--cor-superficie)] shadow-[0px_4px_4px_0px_rgba(51,51,51,0.1)]">
       <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
           <div className="flex items-center gap-4">
-            <span className="flex items-center gap-4">
-              <img
-                src={logo1}
-                alt="Logo Jardim Sentinela"
-                className="h-9 w-9"
-              />
-            </span>
+            <img src={logo1} alt="Logo Jardim Sentinela" className="h-10 w-10" />
             <div>
               <div className="font-display text-lg font-bold leading-tight">
                 Jardim Sentinela
               </div>
-              <p className="text-xs text-[var(--cor-texto-suave)]">
+              <p className="text-sm text-[var(--cor-texto-suave)]">
                 Rede de Jardins Monitorados
               </p>
             </div>
           </div>
 
-          <div className="order-3 flex w-full items-center justify-center gap-2 sm:gap-4 lg:order-none lg:w-auto">
+          <div className="order-3 flex w-full flex-wrap items-center justify-center gap-4 lg:order-none lg:w-auto">
             <button
               type="button"
               onClick={() => onDefinirTema(false)}
               aria-pressed={!temaEscuro}
               className={`text-sm transition-colors ${
                 temaEscuro
-                  ? 'text-[var(--cor-texto-suave)] hover:text-[var(--cor-texto)]'
+                  ? 'text-[var(--cor-texto-suave)] hover:text-[var(--cor-texto-forte)]'
                   : 'font-semibold text-[var(--cor-texto-forte)]'
               }`}
             >
               Modo Claro
             </button>
             <MdLightMode
-              className={`h-4 w-4 ${
-                temaEscuro ? 'text-[var(--cor-texto-suave)]' : 'text-[#333333]'
-              }`}
+              className="h-5 w-5 text-[var(--cor-texto-forte)]"
               aria-hidden="true"
             />
             <button
@@ -102,23 +126,16 @@ export default function Navbar({
               aria-label="Alternar entre modo claro e escuro"
               onClick={() => onDefinirTema(!temaEscuro)}
               className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                temaEscuro ? 'bg-[#4F4A62]' : 'bg-[#d1d5db]'
+                temaEscuro ? 'bg-[#071D41]' : 'bg-[#F8F8F8]'
               }`}
             >
               <span
-                className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
-                  temaEscuro ? 'translate-x-5' : 'translate-x-0'
+                className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+                  temaEscuro ? 'translate-x-4' : 'translate-x-0'
                 }`}
               />
             </button>
-            <MdDarkMode
-              className={`h-4 w-4 ${
-                temaEscuro
-                  ? 'text-[#333333]'
-                  : 'text-[var(--cor-texto-suave)]'
-              }`}
-              aria-hidden="true"
-            />
+            <MdDarkMode className="h-5 w-5 text-[var(--cor-texto-forte)]" aria-hidden="true" />
             <button
               type="button"
               onClick={() => onDefinirTema(true)}
@@ -126,54 +143,91 @@ export default function Navbar({
               className={`text-sm transition-colors ${
                 temaEscuro
                   ? 'font-semibold text-[var(--cor-texto-forte)]'
-                  : 'text-[var(--cor-texto-suave)] hover:text-[var(--cor-texto)]'
+                  : 'text-[var(--cor-texto-suave)] hover:text-[var(--cor-texto-forte)]'
               }`}
             >
               Modo Escuro
             </button>
           </div>
 
-          <div className="flex flex-col items-end gap-1 text-xs text-[var(--cor-texto)] sm:flex-row sm:items-center sm:gap-4 sm:text-sm lg:justify-self-end">
+          <div className="flex flex-wrap items-center justify-end gap-4 text-sm text-[var(--cor-texto)] lg:justify-self-end">
             <span className="inline-flex items-center gap-2">
-              <MdCalendarToday
-                className="h-4 w-4 text-[var(--cor-texto-suave)]"
-                aria-hidden="true"
-              />
+              <MdCalendarToday className="h-5 w-5 text-[var(--cor-texto-suave)]" aria-hidden="true" />
               Data <strong className="font-semibold">{formatarData(agora)}</strong>
             </span>
             <span className="inline-flex items-center gap-2">
-              <MdSchedule
-                className="h-4 w-4 text-[var(--cor-texto-suave)]"
-                aria-hidden="true"
-              />
-              Hora{' '}
-              <strong className="font-brand font-semibold tabular-nums">
-                {formatarHora(agora)}
-              </strong>
+              <MdSchedule className="h-5 w-5 text-[var(--cor-texto-suave)]" aria-hidden="true" />
+              Hora <strong className="font-semibold tabular-nums">{formatarHora(agora)}</strong>
             </span>
           </div>
         </div>
 
-        <nav aria-label="Painéis" className="mt-1 flex gap-6">
-          {ABAS.map((aba) => {
-            const ativa = abaAtiva === aba.id
-            return (
-              <button
-                key={aba.id}
-                type="button"
-                role="tab"
-                aria-selected={ativa}
-                onClick={() => onMudarAba(aba.id)}
-                className={`relative -mb-px border-b-2 pb-3 pt-1 text-sm font-medium transition-colors ${
-                  ativa
-                    ? 'border-[#006083] text-[var(--cor-texto-forte)]'
-                    : 'border-transparent text-[var(--cor-texto-suave)] hover:border-[var(--cor-borda-forte)] hover:text-[var(--cor-texto)]'
-                }`}
+        <nav aria-label="Painéis" className="flex flex-wrap items-center gap-2 pt-2">
+          <div role="tablist" aria-label="Painéis disponíveis" className="flex flex-wrap items-center gap-2">
+            {abas.map((aba) => {
+              const ativa = abaAtivaId === aba.id
+              return (
+                <div key={aba.id} className="inline-flex items-center">
+                  <button
+                    id={`aba-${aba.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={ativa}
+                    onClick={() => onMudarAba(aba.id)}
+                    className={`relative border-b-4 px-4 py-3 text-sm font-semibold transition-colors ${
+                      ativa
+                        ? 'border-[var(--cor-foco)] text-[var(--cor-texto-forte)]'
+                        : 'border-transparent text-[var(--cor-texto-suave)] hover:border-[var(--cor-borda-forte)] hover:text-[var(--cor-texto-forte)]'
+                    }`}
+                  >
+                    {aba.rotulo}
+                  </button>
+                  {!aba.inicial && (
+                    <button
+                      type="button"
+                      aria-label={`Remover ${aba.rotulo}`}
+                      onClick={() => onRemoverPainel(aba.id)}
+                      className="rounded-full p-2 text-[var(--cor-texto-suave)] hover:bg-[var(--cor-superficie-suave)] hover:text-[var(--cor-texto-forte)]"
+                    >
+                      <MdClose className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              aria-label="Adicionar painel"
+              aria-haspopup="menu"
+              aria-expanded={menuAdicionarAberto}
+              onClick={() => setMenuAdicionarAberto((aberto) => !aberto)}
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--cor-borda)] text-[var(--cor-texto-forte)] hover:bg-[var(--cor-superficie-suave)]"
+            >
+              <MdAdd className="h-7 w-7" aria-hidden="true" />
+            </button>
+            {menuAdicionarAberto && (
+              <div
+                role="menu"
+                aria-label="Tipo de painel para adicionar"
+                className="absolute left-0 top-full z-30 mt-2 min-w-72 rounded-xl border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-2 shadow-lg"
               >
-                {aba.rotulo}
-              </button>
-            )
-          })}
+                {OPCOES_PAINEL.map((opcao) => (
+                  <button
+                    key={opcao.tipo}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => adicionar(opcao.tipo)}
+                    className="flex w-full items-center rounded-lg px-4 py-3 text-left text-sm text-[var(--cor-texto)] hover:bg-[var(--cor-superficie-suave)]"
+                  >
+                    {opcao.rotulo}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </nav>
       </div>
     </header>

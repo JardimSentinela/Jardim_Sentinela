@@ -36,11 +36,11 @@ export default function IndicadorTendencia({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-white/40 px-2.5 py-1 text-xs font-semibold ring-1 ring-black/15 ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full border border-[var(--cor-borda)] px-3 py-1 text-sm font-semibold ${className}`}
       style={{ backgroundColor: info.cor, color: info.corTexto }}
       title={info.descricao}
     >
-      <Icone className="h-3.5 w-3.5" aria-hidden="true" />
+      <Icone className="h-4 w-4" aria-hidden="true" />
       {info.titulo}
     </span>
   )

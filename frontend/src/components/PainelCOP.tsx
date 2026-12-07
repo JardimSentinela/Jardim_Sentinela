@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react'
 import {
   Bar,
   BarChart,
@@ -10,7 +11,7 @@ import {
   YAxis,
 } from 'recharts'
 import {
-  MdArrowUpward,
+  MdDownload,
   MdHome,
   MdSchedule,
   MdThunderstorm,
@@ -18,6 +19,10 @@ import {
 } from 'react-icons/md'
 import type { IconType } from 'react-icons'
 import RotuloBarra from './RotuloBarra'
+import {
+  CORES_ESTADO,
+  formatarDataHora,
+} from '../types/jardim'
 import type { DadosCOP, NivelAlerta } from '../types/jardim'
 
 interface PainelCOPProps {
@@ -30,21 +35,54 @@ interface EstagioCOP {
   rotulo: string
   cor: string
   corTexto: string
+  descricao: string
 }
 
-/** Estágios oficiais da sinalização COP, com as cores exatas do Figma. */
+interface DadoChuva {
+  mesNumero: number
+  mes: string
+  chuvaMm: number
+}
+
 const ESTAGIOS_COP: readonly EstagioCOP[] = [
-  { id: 'normalidade', rotulo: 'Normalidade', cor: '#279611', corTexto: '#FFFFFF' },
-  { id: 'mobilizacao', rotulo: 'Mobilização', cor: '#68FF4A', corTexto: '#333333' },
-  { id: 'atencao', rotulo: 'Atenção', cor: '#FFED4A', corTexto: '#000000' },
-  { id: 'alerta', rotulo: 'Alerta', cor: '#FFAB51', corTexto: '#000000' },
-  { id: 'alerta-maximo', rotulo: 'Alerta Máximo', cor: '#CF0000', corTexto: '#FFFFFF' },
+  {
+    id: 'normalidade',
+    rotulo: 'Normalidade',
+    cor: CORES_ESTADO.SECO,
+    corTexto: '#333333',
+    descricao:
+      'Não há ocorrências nem probabilidade de mudança meteorológica significativa. Situação de baixo risco para a população.',
+  },
+  {
+    id: 'mobilizacao',
+    rotulo: 'Mobilização',
+    cor: CORES_ESTADO.ENCHENDO,
+    corTexto: '#333333',
+    descricao: 'Equipes mobilizadas para acompanhar as condições e atender possíveis ocorrências.',
+  },
+  {
+    id: 'atencao',
+    rotulo: 'Atenção',
+    cor: CORES_ESTADO.TRANSBORDANDO,
+    corTexto: '#333333',
+    descricao: 'As condições exigem acompanhamento frequente e avaliação dos riscos.',
+  },
+  {
+    id: 'alerta',
+    rotulo: 'Alerta',
+    cor: CORES_ESTADO.ALAGADO,
+    corTexto: '#ffffff',
+    descricao: 'O risco está elevado. Acompanhe os avisos e siga as orientações oficiais.',
+  },
+  {
+    id: 'alerta-maximo',
+    rotulo: 'Alerta Máximo',
+    cor: CORES_ESTADO.ALAGADO,
+    corTexto: '#ffffff',
+    descricao: 'Situação de risco crítico. Siga as orientações oficiais e evite áreas afetadas.',
+  },
 ]
 
-/**
- * Relação entre o estado do jardim (quatro níveis) e os cinco estágios do COP.
- * O estágio "Alerta" permanece no totem entre Atenção e Alerta Máximo.
- */
 const INDICE_ESTAGIO_POR_NIVEL: Record<NivelAlerta, number> = {
   SECO: 0,
   ENCHENDO: 1,
@@ -52,19 +90,14 @@ const INDICE_ESTAGIO_POR_NIVEL: Record<NivelAlerta, number> = {
   ALAGADO: 4,
 }
 
-const CORES_BARRA_CHUVA = {
-  anterior: '#B2B1B1',
-  destaque: '#05B911',
-} as const
-
-const DADOS_CHUVA = [
-  { mes: 'Janeiro', chuvaMm: 22.4 },
-  { mes: 'Fevereiro', chuvaMm: 41.8 },
-  { mes: 'Março', chuvaMm: 63.2 },
-  { mes: 'Abril', chuvaMm: 112.4 },
-  { mes: 'Maio', chuvaMm: 74.6 },
-  { mes: 'Junho', chuvaMm: 95.2 },
-  { mes: 'Julho', chuvaMm: 78.6 },
+const DADOS_CHUVA: readonly DadoChuva[] = [
+  { mesNumero: 0, mes: 'Janeiro', chuvaMm: 22.4 },
+  { mesNumero: 1, mes: 'Fevereiro', chuvaMm: 41.8 },
+  { mesNumero: 2, mes: 'Março', chuvaMm: 63.2 },
+  { mesNumero: 3, mes: 'Abril', chuvaMm: 112.4 },
+  { mesNumero: 4, mes: 'Maio', chuvaMm: 74.6 },
+  { mesNumero: 5, mes: 'Junho', chuvaMm: 95.2 },
+  { mesNumero: 6, mes: 'Julho', chuvaMm: 78.6 },
 ]
 
 function formatarDecimal(valor: number): string {
@@ -74,49 +107,83 @@ function formatarDecimal(valor: number): string {
   })
 }
 
+function escaparCelulaCsv(valor: string | number): string {
+  return `"${String(valor).replace(/"/g, '""')}"`
+}
+
 function MetricaRapida({
   icone: Icone,
   rotulo,
   valor,
   unidade,
-  corFundo,
+  atualizacao,
 }: {
   icone: IconType
   rotulo: string
   valor: string
   unidade?: string
-  corFundo: string
+  atualizacao: string
 }) {
   return (
-    <article
-      className="rounded-2xl p-4 shadow-[0px_4px_4px_0px_rgba(51,51,51,0.1)]"
-      style={{ backgroundColor: corFundo, color: '#FFFFFF' }}
-    >
+    <article className="card flex min-h-full flex-col p-4">
       <div className="flex items-center justify-between gap-4">
-        <p className="text-sm font-medium text-white">{rotulo}</p>
-        <Icone className="h-5 w-5 text-white" aria-hidden="true" />
+        <p className="font-semibold text-[var(--cor-texto-forte)]">{rotulo}</p>
+        <Icone className="h-6 w-6 shrink-0 text-[var(--cor-texto-forte)]" aria-hidden="true" />
       </div>
-      <p className="mt-4 flex items-baseline gap-2 text-white">
-        <span className="font-brand text-3xl font-bold tabular-nums">{valor}</span>
-        {unidade && <span className="text-sm font-medium text-white">{unidade}</span>}
+      <p className="mt-4 flex flex-1 items-baseline gap-2 text-[var(--cor-texto-forte)]">
+        <span className="font-bold tabular-nums text-[32px]">{valor}</span>
+        {unidade && <span className="font-semibold">{unidade}</span>}
+      </p>
+      <p className="mt-4 border-t border-[var(--cor-borda)] pt-4 text-sm text-[var(--cor-texto-suave)]">
+        Última atualização: {atualizacao}
       </p>
     </article>
   )
 }
 
 export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
+  const [semestre, setSemestre] = useState<'1' | '2'>(
+    new Date().getMonth() < 6 ? '1' : '2',
+  )
   const indiceAtual = INDICE_ESTAGIO_POR_NIVEL[cop.estagio] ?? 0
   const estagioAtual = ESTAGIOS_COP[indiceAtual]
   const estagiosTotem = [...ESTAGIOS_COP].reverse()
-  const corDemais = cop.estagio === 'SECO' ? '#279611' : '#8A5412'
+  const dadosSemestre = useMemo(() => {
+    const inicio = semestre === '1' ? 0 : 6
+    return DADOS_CHUVA.filter(
+      (ponto) => ponto.mesNumero >= inicio && ponto.mesNumero < inicio + 6,
+    )
+  }, [semestre])
+  const { data, hora } = formatarDataHora(cop.ultimaAtualizacao)
+  const dominioChuva = Math.max(
+    25,
+    Math.ceil(Math.max(0, ...dadosSemestre.map((ponto) => ponto.chuvaMm)) / 25) * 25,
+  )
+
+  function baixarHistorico() {
+    if (dadosSemestre.length === 0) return
+    const cabecalho = ['mes', 'chuva_mm']
+    const linhas = dadosSemestre.map((ponto) =>
+      [ponto.mes, formatarDecimal(ponto.chuvaMm)]
+        .map(escaparCelulaCsv)
+        .join(';'),
+    )
+    const csv = `\uFEFF${[cabecalho.map(escaparCelulaCsv).join(';'), ...linhas].join('\r\n')}`
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `historico-cop-semestre-${semestre}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  }
 
   return (
     <div className={`space-y-8 ${className}`}>
       <section aria-labelledby="titulo-monitoramento-cop">
-        <h2
-          id="titulo-monitoramento-cop"
-          className="titulo-secao text-xl font-bold"
-        >
+        <h2 id="titulo-monitoramento-cop" className="titulo-secao text-xl font-bold">
           Monitoramento COP
         </h2>
 
@@ -134,10 +201,10 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
             role="group"
             aria-labelledby="titulo-estagio-cop"
           >
-            <div className="flex items-start gap-4 sm:items-center sm:gap-6">
+            <div className="grid gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
               <div
-                className="flex h-fit w-fit shrink-0 flex-col items-center gap-3 rounded-lg border bg-white px-3 py-4"
-                style={{ borderColor: 'rgba(80, 78, 78, 0.4)' }}
+                className="flex h-fit w-fit shrink-0 flex-col items-center gap-3 rounded-lg border bg-white px-4 py-4"
+                style={{ borderColor: 'var(--cor-borda-forte)' }}
                 role="img"
                 aria-label={`Estágio COP: ${estagioAtual.rotulo}. Totem com os estágios de cima para baixo: Alerta Máximo, Alerta, Atenção, Mobilização e Normalidade.`}
               >
@@ -148,7 +215,7 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
                       key={estagio.id}
                       className="h-5 w-5 rounded-full"
                       style={{
-                        backgroundColor: ativo ? estagio.cor : '#D9D9D9',
+                        backgroundColor: ativo ? estagio.cor : '#F8F8F8',
                       }}
                     />
                   )
@@ -156,17 +223,23 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
               </div>
 
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] opacity-80">
+                <p className="text-sm font-semibold uppercase tracking-[0.08em] opacity-90">
                   Sinalização COP
                 </p>
                 <p
-                  className="mt-3 font-display text-3xl font-bold sm:text-4xl"
+                  className="mt-4 font-display text-3xl font-bold sm:text-4xl"
                   style={{ color: estagioAtual.corTexto }}
                 >
                   {estagioAtual.rotulo}
                 </p>
-                <p className="mt-2 text-sm opacity-80">
-                  Estado do jardim: {cop.estagioTexto}
+                <p className="mt-2 text-sm font-semibold">
+                  Estado do jardim:{' '}
+                  {cop.estagio === 'SECO' || cop.estagioTexto.toLowerCase() === 'seco'
+                    ? 'Normal'
+                    : cop.estagioTexto}
+                </p>
+                <p className="mt-4 max-w-4xl text-sm leading-relaxed">
+                  {estagioAtual.descricao}
                 </p>
               </div>
             </div>
@@ -190,122 +263,154 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
               rotulo="Chuva Últimas 24h"
               valor={formatarDecimal(cop.chuva24hMm)}
               unidade="mm"
-              corFundo="#504E4E"
+              atualizacao={data === '--' ? '--' : `${data} · ${hora}`}
             />
             <MetricaRapida
               icone={MdThunderstorm}
               rotulo="Chuva Máx. Últimas 24h"
               valor={formatarDecimal(cop.chuvaMax24hMm)}
               unidade="mm"
-              corFundo={corDemais}
+              atualizacao={data === '--' ? '--' : `${data} · ${hora}`}
             />
             <MetricaRapida
               icone={MdTraffic}
               rotulo="Trânsito na Cidade"
               valor={cop.transitoNaCidade}
-              corFundo={corDemais}
+              atualizacao={data === '--' ? '--' : `${data} · ${hora}`}
             />
             <MetricaRapida
               icone={MdHome}
               rotulo="Abrigos"
               valor={String(cop.abrigosAtivos)}
               unidade="Ativos"
-              corFundo={corDemais}
+              atualizacao={data === '--' ? '--' : `${data} · ${hora}`}
             />
           </div>
         </div>
       </section>
 
       <section className="card p-4 sm:p-6" aria-labelledby="titulo-chuvas">
-        <h2 id="titulo-chuvas" className="text-xl font-bold">
-          Variação de Chuvas
-        </h2>
-
-        <div className="mt-6 overflow-x-auto pb-1">
-          <div className="relative min-w-[620px]">
-            <MdArrowUpward
-              className="pointer-events-none absolute left-[64px] top-3 h-3.5 w-3.5 -translate-x-1/2 text-[var(--cor-texto-suave)]"
-              aria-hidden="true"
-            />
-            <div className="h-[320px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={DADOS_CHUVA}
-                  margin={{ top: 28, right: 8, left: 0, bottom: 0 }}
-                  barCategoryGap="28%"
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 6"
-                    vertical={false}
-                    stroke="var(--cor-borda)"
-                  />
-                  <XAxis
-                    dataKey="mes"
-                    tickLine={false}
-                    axisLine={{ stroke: 'var(--cor-borda)' }}
-                    tick={{ fill: 'var(--cor-texto-suave)', fontSize: 11 }}
-                    interval={0}
-                  />
-                  <YAxis
-                    width={64}
-                    domain={[0, 125]}
-                    ticks={[0, 25, 50, 75, 100, 125]}
-                    tickLine={false}
-                    axisLine={{ stroke: 'var(--cor-borda)' }}
-                    tick={{ fill: 'var(--cor-texto-suave)', fontSize: 11 }}
-                    tickFormatter={(valor) => `${valor} mm`}
-                  />
-                  <Tooltip
-                    cursor={{ fill: 'rgba(80, 78, 78, 0.4)' }}
-                    content={({ active, payload }) => {
-                      if (!active || !payload?.length) {
-                        return null
-                      }
-                      const ponto = payload[0]?.payload as
-                        | { mes: string; chuvaMm: number }
-                        | undefined
-                      if (!ponto) {
-                        return null
-                      }
-                      return (
-                        <div className="rounded-lg border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-3 py-2 shadow-lg">
-                          <p className="text-xs font-medium text-[var(--cor-texto-suave)]">
-                            {ponto.mes}
-                          </p>
-                          <p className="mt-0.5 text-sm font-semibold text-[var(--cor-texto-forte)]">
-                            {formatarDecimal(ponto.chuvaMm)} mm
-                          </p>
-                        </div>
-                      )
-                    }}
-                  />
-                  <Bar
-                    dataKey="chuvaMm"
-                    name="Chuva"
-                    radius={[4, 4, 0, 0]}
-                    maxBarSize={56}
-                    activeBar={{ fill: CORES_BARRA_CHUVA.destaque }}
-                    isAnimationActive={false}
-                  >
-                    <LabelList
-                      dataKey="chuvaMm"
-                      content={<RotuloBarra sufixo="mm" casasDecimais={1} />}
-                    />
-                    {DADOS_CHUVA.map((ponto, indice) => (
-                      <Cell
-                        key={ponto.mes}
-                        fill={
-                          indice === DADOS_CHUVA.length - 1
-                            ? CORES_BARRA_CHUVA.destaque
-                            : CORES_BARRA_CHUVA.anterior
-                        }
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 id="titulo-chuvas" className="text-xl font-bold">
+            Histórico de Variação do Nível de Chuvas
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            {(['1', '2'] as const).map((opcao) => (
+              <button
+                key={opcao}
+                type="button"
+                aria-pressed={semestre === opcao}
+                onClick={() => setSemestre(opcao)}
+                className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+                  semestre === opcao
+                    ? 'border-[var(--cor-foco)] bg-[var(--cor-foco)] text-[var(--cor-texto-forte)]'
+                    : 'border-[var(--cor-borda)] bg-[var(--cor-superficie)] text-[var(--cor-texto)] hover:bg-[var(--cor-superficie-suave)]'
+                }`}
+              >
+                {opcao}º Semestre
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={baixarHistorico}
+              disabled={dadosSemestre.length === 0}
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-4 py-2 text-sm font-semibold text-[var(--cor-texto)] transition-colors hover:bg-[var(--cor-superficie-suave)] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <MdDownload className="h-5 w-5" aria-hidden="true" />
+              Baixar Histórico
+            </button>
           </div>
+        </div>
+        <p className="mt-2 text-sm text-[var(--cor-texto-suave)]">
+          {dadosSemestre.length > 0
+            ? `Dados disponíveis no ${semestre}º semestre. O histórico COP ainda não possui endpoint na API; os valores exibidos são mockados.`
+            : `Sem dados disponíveis no ${semestre}º semestre.`}
+        </p>
+
+        <div className="mt-4 overflow-x-auto pb-1">
+          {dadosSemestre.length === 0 ? (
+            <div className="flex h-[320px] min-w-[640px] items-center justify-center rounded-xl border border-dashed border-[var(--cor-borda)] text-center">
+              <p className="px-4 text-sm text-[var(--cor-texto-suave)]">
+                Não há leituras COP disponíveis neste semestre.
+              </p>
+            </div>
+          ) : (
+            <div className="relative min-w-[768px]">
+              <div className="h-[360px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={dadosSemestre}
+                    margin={{ top: 36, right: 16, left: 0, bottom: 0 }}
+                    barCategoryGap="20%"
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 6"
+                      vertical={false}
+                      stroke="var(--cor-borda)"
+                    />
+                    <XAxis
+                      dataKey="mes"
+                      tickLine={false}
+                      axisLine={{ stroke: 'var(--cor-borda)' }}
+                      tick={{ fill: 'var(--cor-texto-suave)', fontSize: 20 }}
+                      interval={0}
+                    />
+                    <YAxis
+                      width={88}
+                      domain={[0, dominioChuva]}
+                      ticks={Array.from(
+                        { length: dominioChuva / 25 + 1 },
+                        (_, indice) => indice * 25,
+                      )}
+                      tickLine={false}
+                      axisLine={{ stroke: 'var(--cor-borda)' }}
+                      tick={{ fill: 'var(--cor-texto-suave)', fontSize: 20 }}
+                      tickFormatter={(valor) => `${valor} mm`}
+                    />
+                    <Tooltip
+                      cursor={{ fill: 'var(--cor-superficie-suave)' }}
+                      content={({ active, payload }) => {
+                        if (!active || !payload?.length) return null
+                        const ponto = payload[0]?.payload as DadoChuva | undefined
+                        if (!ponto) return null
+                        return (
+                          <div className="rounded-lg border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-4 py-3 shadow-lg">
+                            <p className="text-sm font-medium text-[var(--cor-texto-suave)]">
+                              {ponto.mes}
+                            </p>
+                            <p className="mt-1 text-sm font-semibold text-[var(--cor-texto-forte)]">
+                              {formatarDecimal(ponto.chuvaMm)} mm
+                            </p>
+                          </div>
+                        )
+                      }}
+                    />
+                    <Bar
+                      dataKey="chuvaMm"
+                      name="Chuva"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={88}
+                      activeBar={{ fill: 'var(--cor-barra-destaque)' }}
+                      isAnimationActive={false}
+                    >
+                      <LabelList
+                        dataKey="chuvaMm"
+                        content={<RotuloBarra sufixo="mm" casasDecimais={1} />}
+                      />
+                      {dadosSemestre.map((ponto, indice) => (
+                        <Cell
+                          key={ponto.mes}
+                          fill={indice === dadosSemestre.length - 1
+                            ? 'var(--cor-barra-destaque)'
+                            : 'var(--cor-barra-neutra)'}
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </div>

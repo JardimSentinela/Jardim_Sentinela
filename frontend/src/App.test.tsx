@@ -145,7 +145,7 @@ describe('App — integração com a API', () => {
     )
 
     const esperados = [
-      { id: 'J01', estado: 'Seco', tendencia: 'Subindo', nivel: '18,5 cm' },
+      { id: 'J01', estado: 'Normal', tendencia: 'Subindo', nivel: '18,5 cm' },
       { id: 'J02', estado: 'Enchendo', tendencia: 'Estável', nivel: '27,8 cm' },
       {
         id: 'J03',
@@ -153,7 +153,7 @@ describe('App — integração com a API', () => {
         tendencia: 'Descendo',
         nivel: '34,2 cm',
       },
-      { id: 'J04', estado: 'Seco', tendencia: 'Poucos dados', nivel: '9,4 cm' },
+      { id: 'J04', estado: 'Normal', tendencia: 'Poucos dados', nivel: '9,4 cm' },
     ]
 
     for (const esperado of esperados) {
@@ -180,7 +180,7 @@ describe('App — integração com a API', () => {
 
     const status = await screen.findByRole('region', { name: 'Jardim J01' })
 
-    expect(within(status).getByText('Estado Atual: Seco')).toBeInTheDocument()
+    expect(within(status).getByText('Estado Atual: Normal')).toBeInTheDocument()
     expect(within(status).getByText('Tendência:')).toBeInTheDocument()
     expect(within(status).getByText('Subindo')).toBeInTheDocument()
     expect(
@@ -216,7 +216,7 @@ describe('App — integração com a API', () => {
 
     // Aguarda carregar J01 inicialmente
     const statusJ01 = await screen.findByRole('region', { name: 'Jardim J01' })
-    expect(within(statusJ01).getByText('Estado Atual: Seco')).toBeInTheDocument()
+    expect(within(statusJ01).getByText('Estado Atual: Normal')).toBeInTheDocument()
 
     // Clica no card do Jardim J02 na Rede de Jardins
     const rede = screen.getByRole('region', { name: 'Rede de Jardins' })
@@ -345,7 +345,7 @@ describe('App — integração com a API', () => {
     render(<App />)
 
     const statusJ01 = await screen.findByRole('region', { name: 'Jardim J01' })
-    expect(within(statusJ01).getByText('Estado Atual: Seco')).toBeInTheDocument()
+    expect(within(statusJ01).getByText('Estado Atual: Normal')).toBeInTheDocument()
     expect(
       await screen.findByText('Não foi possível carregar o histórico'),
     ).toBeInTheDocument()

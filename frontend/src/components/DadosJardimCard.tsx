@@ -6,6 +6,7 @@ import {
 } from 'react-icons/md'
 import {
   alertaDoJardim,
+  CORES_ESTADO,
   formatarDataHora,
   NIVEL_MAXIMO_JARDIM_CM,
 } from '../types/jardim'
@@ -26,10 +27,10 @@ interface DadosJardimCardProps {
 const LIMITE_EXIBIDO_CM = NIVEL_MAXIMO_JARDIM_CM
 
 const CORES_BARRA_NIVEL: Record<NivelAlerta, string> = {
-  SECO: '#05B911',
-  ENCHENDO: '#05B911',
-  TRANSBORDANDO: '#BA4D00',
-  ALAGADO: '#B92905',
+  SECO: CORES_ESTADO.SECO,
+  ENCHENDO: CORES_ESTADO.ENCHENDO,
+  TRANSBORDANDO: CORES_ESTADO.TRANSBORDANDO,
+  ALAGADO: CORES_ESTADO.ALAGADO,
 }
 
 function formatarDecimal(valor: number, casas: number): string {
@@ -124,9 +125,16 @@ export default function DadosJardimCard({
   const acimaDaEscala = nivelCm > LIMITE_EXIBIDO_CM
   const alerta = alertaDoJardim(jardim)
   const corBateria =
-    bateria <= 30 ? '#B92905' : bateria < 60 ? '#B17611' : '#05B911'
+    bateria <= 30
+      ? CORES_ESTADO.ALAGADO
+      : bateria < 60
+        ? CORES_ESTADO.SECO
+        : CORES_ESTADO.ENCHENDO
   const { data, hora } = formatarDataHora(jardim.ultimaLeituraEm ?? '')
   const temData = data !== '--'
+  const rotuloAtualizacao = temData
+    ? `Última atualização: ${data} · ${hora}`
+    : 'Aguardando primeira atualização.'
 
   return (
     <section className={className} aria-labelledby="titulo-dados-jardim">
@@ -138,17 +146,17 @@ export default function DadosJardimCard({
       </h2>
 
       <div className="card flex h-full flex-col p-4 sm:p-6">
-        <header className="flex flex-col gap-2 border-b border-[var(--cor-borda)] pb-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+        <header className="flex flex-col gap-4 border-b border-[var(--cor-borda)] pb-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
           <h3 className="text-lg font-semibold">Jardim {jardim.jardimId}</h3>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--cor-texto-suave)] sm:justify-end sm:text-sm">
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--cor-texto-suave)] lg:justify-end">
             <span>{temData ? 'Informação Atualizada em:' : 'Aguardando leitura'}</span>
             {temData && (
               <>
-                <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-2">
                   <MdCalendarToday className="h-4 w-4" aria-hidden="true" />
                   Data {data}
                 </span>
-                <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-2">
                   <MdSchedule className="h-4 w-4" aria-hidden="true" />
                   Hora {hora}
                 </span>
@@ -161,7 +169,7 @@ export default function DadosJardimCard({
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-sm font-medium text-[var(--cor-texto)]">
-                <MdWaterDrop className="h-5 w-5 text-[#006083]" aria-hidden="true" />
+                <MdWaterDrop className="h-5 w-5 text-[var(--cor-texto-forte)]" aria-hidden="true" />
                 Nível de Água
               </span>
               <span className="font-brand text-2xl font-bold tabular-nums text-[var(--cor-texto-forte)]">
@@ -181,6 +189,9 @@ export default function DadosJardimCard({
                   {LIMITE_EXIBIDO_CM} cm (fim da escala)
                 </span>
               </div>
+              <p className="mt-2 text-xs text-[var(--cor-texto-suave)]">
+                {rotuloAtualizacao}
+              </p>
             </div>
           </div>
 
@@ -204,6 +215,9 @@ export default function DadosJardimCard({
                 <span>0%</span>
                 <span className="font-medium text-[var(--cor-texto)]">100% (total)</span>
               </div>
+              <p className="mt-2 text-xs text-[var(--cor-texto-suave)]">
+                {rotuloAtualizacao}
+              </p>
             </div>
           </div>
         </div>

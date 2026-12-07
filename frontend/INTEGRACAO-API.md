@@ -94,9 +94,10 @@ detalhe.
   inicialização (`tipo: "boot"`) tem nível fictício e não entra no gráfico nem
   no CSV. O padrão do endpoint continua `true` para não quebrar outros
   consumidores.
-- O dashboard carrega até **100** leituras (padrão da API). A janela
-  **"Todas as leituras carregadas"** mostra o que foi carregado, e o cabeçalho
-  diferencia "X de Y" quando a janela de 10/20 limita a exibição.
+- O dashboard carrega até **1.000** leituras (limite máximo aceito pela API).
+  O gráfico agrupa as leituras disponíveis por mês, calcula a média mensal do
+  nível e permite alternar entre o 1º e o 2º semestre. A exportação inclui o
+  mês, o ano, a média e a quantidade de leituras usadas em cada média.
 - Requisições antigas são invalidadas por um contador: alternar J01 → J02 → J01
   não deixa uma resposta atrasada de J01 sobrescrever a consulta mais recente.
 

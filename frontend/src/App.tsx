@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { MdClose, MdSearch, MdTune } from 'react-icons/md'
 import Navbar from './components/Navbar'
-import type { AbaPainel } from './components/Navbar'
+import type { AbaPainel, TipoPainel } from './components/Navbar'
 import StatusCard from './components/StatusCard'
 import DadosJardimCard from './components/DadosJardimCard'
 import HistoricoChart from './components/HistoricoChart'
@@ -17,6 +17,10 @@ import {
 
 const JARDINS_DISPONIVEIS = JARDINS_MONITORADOS
 const CHAVE_TEMA = 'jardim-sentinela-tema'
+const ABAS_INICIAIS: AbaPainel[] = [
+  { id: 'jardim', tipo: 'jardim', rotulo: 'Painel Jardim Sentinela', inicial: true },
+  { id: 'cop', tipo: 'cop', rotulo: 'Painel COP', inicial: true },
+]
 
 type JardimId = JardimMonitoradoId
 
@@ -52,8 +56,8 @@ function StatusConexao({
   const cor = verificando
     ? 'text-[var(--cor-texto-suave)] dark:text-white/80'
     : conectado
-      ? 'text-[#006083] dark:text-white'
-      : 'text-[#9a3412] dark:text-[#ffd0c2]'
+      ? 'text-[var(--cor-texto-forte)]'
+      : 'text-[#1417B1] dark:text-white'
 
   return (
     <span
@@ -72,11 +76,13 @@ function StatusConexao({
 
 function App() {
   const [temaEscuro, setTemaEscuro] = useState<boolean>(lerTemaInicial)
-  const [abaAtiva, setAbaAtiva] = useState<AbaPainel>('jardim')
+  const [abas, setAbas] = useState<AbaPainel[]>(ABAS_INICIAIS)
+  const [abaAtivaId, setAbaAtivaId] = useState('jardim')
   const [jardimSelecionado, setJardimSelecionado] = useState<JardimId>('J01')
   const [busca, setBusca] = useState('')
   const [buscaAberta, setBuscaAberta] = useState(false)
   const areaBuscaRef = useRef<HTMLDivElement>(null)
+  const contadorPainelRef = useRef(0)
 
   const {
     jardim,
@@ -90,7 +96,7 @@ function App() {
     refetch,
   } = useJardimData(jardimSelecionado, {
     intervaloPollingMs: 5000,
-    limiteHistorico: 100,
+    limiteHistorico: 1000,
   })
 
   const {
@@ -150,29 +156,66 @@ function App() {
     }
   }
 
-  function trocarAba(aba: AbaPainel) {
-    setAbaAtiva(aba)
+  function trocarAba(id: string) {
+    setAbaAtivaId(id)
     setBuscaAberta(false)
   }
+
+  function adicionarPainel(tipo: TipoPainel) {
+    contadorPainelRef.current += 1
+    const rotuloBase = tipo === 'jardim' ? 'Painel Jardim Sentinela' : 'Painel COP'
+    const rotulosExistentes = new Set(
+      abas.filter((aba) => aba.tipo === tipo).map((aba) => aba.rotulo),
+    )
+    let rotulo = rotuloBase
+    if (rotulosExistentes.has(rotuloBase)) {
+      let sufixo = 2
+      while (rotulosExistentes.has(`${rotuloBase} ${sufixo}`)) {
+        sufixo += 1
+      }
+      rotulo = `${rotuloBase} ${sufixo}`
+    }
+    const novaAba: AbaPainel = {
+      id: `${tipo}-extra-${contadorPainelRef.current}`,
+      tipo,
+      rotulo,
+      inicial: false,
+    }
+    setAbas((atuais) => [...atuais, novaAba])
+    setAbaAtivaId(novaAba.id)
+  }
+
+  function removerPainel(id: string) {
+    const removidas = abas.filter((aba) => aba.id !== id)
+    setAbas(removidas)
+    if (abaAtivaId === id) {
+      setAbaAtivaId(removidas[removidas.length - 1]?.id ?? 'jardim')
+    }
+  }
+
+  const painelAtivo = abas.find((aba) => aba.id === abaAtivaId) ?? ABAS_INICIAIS[0]
 
   return (
     <div className="min-h-screen bg-[var(--cor-fundo)]">
       <Navbar
         temaEscuro={temaEscuro}
         onDefinirTema={setTemaEscuro}
-        abaAtiva={abaAtiva}
+        abas={abas}
+        abaAtivaId={abaAtivaId}
         onMudarAba={trocarAba}
+        onAdicionarPainel={adicionarPainel}
+        onRemoverPainel={removerPainel}
       />
 
       <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        {abaAtiva === 'jardim' ? (
+        {painelAtivo.tipo === 'jardim' ? (
           <>
             <div className="mb-4 flex flex-wrap items-center gap-4">
               <h1 className="titulo-secao text-2xl font-bold tracking-tight sm:text-3xl">
                 Monitoramento Jardim Sentinela
               </h1>
 
-              <label className="inline-flex items-center gap-2 rounded-full bg-[var(--cor-pill-fundo)] py-1.5 pl-1.5 pr-4 text-[var(--cor-pill-texto)]">
+              <label className="inline-flex items-center gap-2 rounded-full bg-[var(--cor-pill-fundo)] py-2 pl-2 pr-4 text-[var(--cor-pill-texto)]">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--cor-pill-circulo)] text-[var(--cor-pill-circulo-icone)]">
                   <MdTune className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -203,7 +246,7 @@ function App() {
             >
               <div className="relative w-full max-w-xl" ref={areaBuscaRef}>
                 <MdSearch
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--cor-texto-suave)]"
+                  className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--cor-texto-suave)]"
                   aria-hidden="true"
                 />
                 <input
@@ -296,6 +339,7 @@ function App() {
             />
 
             <HistoricoChart
+              key={jardimSelecionado}
               jardimId={jardimSelecionado}
               historico={historico}
               loading={loading && historico.length === 0}

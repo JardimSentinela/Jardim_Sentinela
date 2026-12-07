@@ -89,11 +89,11 @@ export default function StatusCard({
       style={{ backgroundColor: alerta.cor, color: alerta.corTexto }}
       aria-labelledby="titulo-status-jardim"
     >
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] opacity-80">
+      <p className="text-sm font-semibold uppercase tracking-[0.08em] opacity-80">
         Sinalização do Jardim · Totem
       </p>
 
-      <header className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+      <header className="mt-4 grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
         <div className="flex flex-wrap items-center gap-3">
           <h2
             id="titulo-status-jardim"
@@ -103,13 +103,13 @@ export default function StatusCard({
             Jardim {jardim.jardimId}
           </h2>
           <span
-            className="rounded-full border border-white/40 px-2.5 py-1 text-xs font-bold"
+            className="rounded-full border border-[var(--cor-borda)] px-3 py-1 text-sm font-bold"
             style={{ backgroundColor: alerta.cor, color: alerta.corTexto }}
           >
             {alerta.titulo}
           </span>
         </div>
-        <p className="flex max-w-full flex-wrap items-center gap-x-4 gap-y-1 text-xs opacity-80 sm:max-w-[290px] sm:justify-end sm:text-right">
+        <p className="flex max-w-full flex-wrap items-center gap-x-4 gap-y-2 text-sm opacity-90 lg:justify-end lg:text-right">
           <span>Informação atualizada em:</span>
           <span className="inline-flex items-center gap-2">
             <MdCalendarToday className="h-4 w-4" aria-hidden="true" />
@@ -122,12 +122,12 @@ export default function StatusCard({
         </p>
       </header>
 
-      <div className="mt-6 flex flex-1 items-start gap-3 sm:mt-8 sm:gap-6">
+      <div className="mt-6 flex flex-1 items-start gap-4 sm:mt-8 sm:gap-8">
         <div
-          className="flex h-fit w-fit shrink-0 flex-col items-center gap-4 rounded-lg border bg-white px-3 py-4"
-          style={{ borderColor: 'rgba(80, 78, 78, 0.4)' }}
+          className="flex h-fit w-fit shrink-0 flex-col items-center gap-4 rounded-lg border bg-white px-4 py-4"
+          style={{ borderColor: 'var(--cor-borda-forte)' }}
           role="img"
-          aria-label={`Estado do jardim: ${alerta.titulo}. Totem com as luzes de cima para baixo: Alagado, Transbordando, Enchendo e Seco.`}
+          aria-label={`Estado do jardim: ${alerta.titulo}. Totem com as luzes de cima para baixo: Alagado, Transbordando, Enchendo e Normal.`}
         >
           {ESTADOS_TOTEM_JARDIM.map((nivel) => {
             const ativo = nivel === alerta.nivel
@@ -136,7 +136,7 @@ export default function StatusCard({
                 key={nivel}
                 className="h-5 w-5 rounded-full"
                 style={{
-                  backgroundColor: ativo ? CORES_ESTADO[nivel] : '#D9D9D9',
+                  backgroundColor: ativo ? CORES_ESTADO[nivel] : '#F8F8F8',
                 }}
               />
             )
@@ -145,7 +145,7 @@ export default function StatusCard({
 
         <div className="min-w-0 flex-1 sm:pt-1">
           <h3
-            className="text-2xl font-bold leading-tight sm:text-[34px]"
+            className="text-2xl font-bold leading-tight sm:text-[32px]"
             style={{ color: alerta.corTexto }}
           >
             Estado Atual: {alerta.titulo}

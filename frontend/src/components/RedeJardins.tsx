@@ -45,9 +45,9 @@ function ConteudoJardim({ jardim }: { jardim: JardimResponse }) {
       </div>
       <div>
         <dt className="text-xs text-[var(--cor-texto-suave)]">Estado</dt>
-        <dd className="mt-0.5 inline-flex items-center gap-1.5 font-semibold text-[var(--cor-texto-forte)]">
+        <dd className="mt-1 inline-flex items-center gap-2 font-semibold text-[var(--cor-texto-forte)]">
           <span
-            className="h-2.5 w-2.5 rounded-full"
+            className="h-3 w-3 rounded-full"
             style={{ backgroundColor: alerta.cor }}
             aria-hidden="true"
           />
@@ -62,7 +62,7 @@ function ConteudoJardim({ jardim }: { jardim: JardimResponse }) {
       </div>
       <div className="col-span-2">
         <dt className="text-xs text-[var(--cor-texto-suave)]">Última atualização</dt>
-        <dd className="mt-0.5 text-[var(--cor-texto)]">
+        <dd className="mt-1 text-[var(--cor-texto)]">
           {temAtualizacao ? `${data} · ${hora}` : '--'}
         </dd>
       </div>
@@ -74,7 +74,7 @@ function CartaoVazio({ item }: { item: JardimRedeItem }) {
   return (
     <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
       <div className="col-span-2 flex items-start gap-2 text-[var(--cor-texto-suave)]">
-        <MdWarning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <MdWarning className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
         <span>{item.erro ? descreverErroItem(item.erro) : 'Aguardando dados da API'}</span>
       </div>
       <div>
@@ -128,7 +128,7 @@ export default function RedeJardins({
           <button
             type="button"
             onClick={onTentarNovamente}
-            className="inline-flex items-center gap-2 self-start rounded-full border border-[var(--cor-borda)] px-3 py-1.5 text-sm font-medium hover:bg-[var(--cor-superficie-suave)] sm:self-auto"
+            className="inline-flex items-center gap-2 self-start rounded-full border border-[var(--cor-borda)] px-3 py-2 text-sm font-medium hover:bg-[var(--cor-superficie-suave)] sm:self-auto"
           >
             <MdRefresh className="h-4 w-4" aria-hidden="true" />
             Tentar novamente
@@ -139,7 +139,7 @@ export default function RedeJardins({
       {error && (
         <p
           role="alert"
-          className="mt-4 rounded-lg border border-[#f0b7a1] bg-[#fff4ef] px-3 py-2 text-sm text-[#9a3412] dark:border-[#7c2d12] dark:bg-[#3b1c12] dark:text-[#fdba74]"
+          className="mt-4 rounded-lg border border-[#1417B1] bg-[var(--cor-superficie-suave)] px-4 py-4 text-sm text-[var(--cor-texto-forte)]"
         >
           Não foi possível atualizar a rede: {error.message}
         </p>
@@ -178,7 +178,7 @@ export default function RedeJardins({
                   onClick={() => onSelecionar(item.jardimId)}
                   className={`h-full w-full rounded-xl border p-4 text-left transition-colors hover:bg-[var(--cor-superficie-suave)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cor-foco)] ${
                     selecionado
-                      ? 'border-[#006083] ring-1 ring-[#006083]'
+                      ? 'border-[#4CC7F8] ring-1 ring-[#4CC7F8]'
                       : 'border-[var(--cor-borda)]'
                   }`}
                 >
@@ -187,7 +187,7 @@ export default function RedeJardins({
                       Jardim {item.jardimId}
                     </h3>
                     {selecionado && (
-                      <span className="rounded-full bg-[#006083] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                      <span className="rounded-full bg-[#4CC7F8] px-3 py-1 text-sm font-bold uppercase tracking-wide text-[#333333]">
                         Em foco
                       </span>
                     )}
@@ -200,7 +200,7 @@ export default function RedeJardins({
                   )}
 
                   {item.erro && item.jardim && (
-                    <p className="mt-2 text-[11px] font-medium text-[#9a3412] dark:text-[#fdba74]">
+                    <p className="mt-2 text-sm font-medium text-[#1417B1]">
                       Última consulta falhou; exibindo o dado anterior.
                     </p>
                   )}
