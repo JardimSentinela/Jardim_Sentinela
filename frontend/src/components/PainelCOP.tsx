@@ -134,9 +134,9 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
             role="group"
             aria-labelledby="titulo-estagio-cop"
           >
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-4 sm:items-center sm:gap-6">
               <div
-                className="flex h-fit shrink-0 flex-col items-center gap-3 rounded-lg border bg-white px-3 py-4"
+                className="flex h-fit w-fit shrink-0 flex-col items-center gap-3 rounded-lg border bg-white px-3 py-4"
                 style={{ borderColor: 'rgba(80, 78, 78, 0.4)' }}
                 role="img"
                 aria-label={`Estágio COP: ${estagioAtual.rotulo}. Totem com os estágios de cima para baixo: Alerta Máximo, Alerta, Atenção, Mobilização e Normalidade.`}
@@ -160,7 +160,7 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
                   Sinalização COP
                 </p>
                 <p
-                  className="mt-3 font-display text-4xl font-bold"
+                  className="mt-3 font-display text-3xl font-bold sm:text-4xl"
                   style={{ color: estagioAtual.corTexto }}
                 >
                   {estagioAtual.rotulo}

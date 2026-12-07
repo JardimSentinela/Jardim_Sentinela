@@ -122,9 +122,9 @@ export default function StatusCard({
         </p>
       </header>
 
-      <div className="mt-8 flex flex-1 flex-col gap-4 sm:flex-row sm:gap-6">
+      <div className="mt-6 flex flex-1 items-start gap-3 sm:mt-8 sm:gap-6">
         <div
-          className="flex h-fit shrink-0 flex-col items-center gap-4 rounded-lg border bg-white px-3 py-4"
+          className="flex h-fit w-fit shrink-0 flex-col items-center gap-4 rounded-lg border bg-white px-3 py-4"
           style={{ borderColor: 'rgba(80, 78, 78, 0.4)' }}
           role="img"
           aria-label={`Estado do jardim: ${alerta.titulo}. Totem com as luzes de cima para baixo: Alagado, Transbordando, Enchendo e Seco.`}
@@ -145,7 +145,7 @@ export default function StatusCard({
 
         <div className="min-w-0 flex-1 sm:pt-1">
           <h3
-            className="text-3xl font-bold leading-tight sm:text-[34px]"
+            className="text-2xl font-bold leading-tight sm:text-[34px]"
             style={{ color: alerta.corTexto }}
           >
             Estado Atual: {alerta.titulo}
