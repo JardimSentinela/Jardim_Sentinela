@@ -11,6 +11,7 @@ import {
   YAxis,
 } from 'recharts'
 import {
+  MdCalendarToday,
   MdDownload,
   MdHome,
   MdSchedule,
@@ -246,6 +247,17 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
                     ? 'Normal'
                     : cop.estagioTexto}
                 </p>
+                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
+                  <span>Última atualização do estágio:</span>
+                  <span className="inline-flex items-center gap-2">
+                    <MdCalendarToday className="h-4 w-4" aria-hidden="true" />
+                    Data {data}
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <MdSchedule className="h-4 w-4" aria-hidden="true" />
+                    Hora {hora}
+                  </span>
+                </div>
                 <p className="mt-4 max-w-4xl text-sm leading-relaxed">
                   {estagioAtual.descricao}
                 </p>
@@ -301,12 +313,12 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
         </div>
       </section>
 
-      <section className="card p-4 sm:p-6" aria-labelledby="titulo-chuvas">
+      <section aria-labelledby="titulo-chuvas">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="titulo-chuvas" className="text-xl font-bold">
+          <h2 id="titulo-chuvas" className="text-xl font-bold text-white">
             Histórico de Variação do Nível de Chuvas
           </h2>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="ml-auto flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
             {(['1', '2'] as const).map((opcao) => (
               <button
                 key={opcao}
@@ -339,7 +351,8 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
             : `Sem dados disponíveis no ${semestre}º semestre.`}
         </p>
 
-        <div className="mt-4 w-full min-w-0 pb-1">
+        <div className="card mt-4 p-4 sm:p-6">
+        <div className="w-full min-w-0 pb-1">
           {dadosSemestre.length === 0 ? (
             <div className="flex h-[280px] items-center justify-center rounded-xl border border-dashed border-[var(--cor-borda)] text-center sm:h-[320px]">
               <p className="px-4 text-sm text-[var(--cor-texto-suave)]">
@@ -426,6 +439,7 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
               </div>
             </div>
           )}
+        </div>
         </div>
       </section>
     </div>

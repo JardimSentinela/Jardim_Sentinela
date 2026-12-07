@@ -56,8 +56,8 @@ function StatusConexao({
   const cor = verificando
     ? 'text-[var(--cor-texto-suave)] dark:text-white/80'
     : conectado
-      ? 'text-[var(--cor-texto-forte)] dark:text-white'
-      : 'text-[#1417B1] dark:text-white'
+      ? 'text-[#006083] dark:text-white'
+      : 'text-[#9a3412] dark:text-[#ffd0c2]'
 
   return (
     <span
@@ -339,6 +339,19 @@ function App() {
               </div>
             </section>
 
+            <RedeJardins
+              itens={itensRede}
+              loading={loadingRede}
+              error={errorRede}
+              jardimSelecionado={jardimSelecionado}
+              onSelecionar={selecionarJardim}
+              onTentarNovamente={() => {
+                void refetchRede()
+                void refetch()
+              }}
+              className="mb-6"
+            />
+
             <DadosJardimCard
               jardim={jardim}
               loading={loading && !jardim}
@@ -355,17 +368,6 @@ function App() {
               className="mb-6"
             />
 
-            <RedeJardins
-              itens={itensRede}
-              loading={loadingRede}
-              error={errorRede}
-              jardimSelecionado={jardimSelecionado}
-              onSelecionar={selecionarJardim}
-              onTentarNovamente={() => {
-                void refetchRede()
-                void refetch()
-              }}
-            />
           </>
         ) : (
           <PainelCOP cop={cop} />

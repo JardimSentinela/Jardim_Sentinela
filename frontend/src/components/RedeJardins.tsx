@@ -139,7 +139,7 @@ export default function RedeJardins({
       {error && (
         <p
           role="alert"
-          className="mt-4 rounded-lg border border-[#1417B1] bg-[var(--cor-superficie-suave)] px-4 py-4 text-sm text-[var(--cor-texto-forte)]"
+          className="mt-4 rounded-lg border border-[#f0b7a1] bg-[#fff4ef] px-4 py-4 text-sm text-[#9a3412] dark:border-[#7c2d12] dark:bg-[#3b1c12] dark:text-[#fdba74]"
         >
           Não foi possível atualizar a rede: {error.message}
         </p>
@@ -178,7 +178,7 @@ export default function RedeJardins({
                   onClick={() => onSelecionar(item.jardimId)}
                   className={`h-full w-full rounded-xl border p-4 text-left transition-colors hover:bg-[var(--cor-superficie-suave)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cor-foco)] ${
                     selecionado
-                      ? 'border-[#4CC7F8] ring-1 ring-[#4CC7F8]'
+                      ? 'border-[#006083] ring-1 ring-[#006083]'
                       : 'border-[var(--cor-borda)]'
                   }`}
                 >
@@ -187,7 +187,7 @@ export default function RedeJardins({
                       Jardim {item.jardimId}
                     </h3>
                     {selecionado && (
-                      <span className="rounded-full bg-[#4CC7F8] px-3 py-1 text-sm font-bold uppercase tracking-wide text-[#333333]">
+                      <span className="rounded-full bg-[#006083] px-3 py-1 text-sm font-bold uppercase tracking-wide text-white">
                         Em foco
                       </span>
                     )}
@@ -200,7 +200,7 @@ export default function RedeJardins({
                   )}
 
                   {item.erro && item.jardim && (
-                    <p className="mt-2 text-sm font-medium text-[#1417B1]">
+                    <p className="mt-2 text-sm font-medium text-[#9a3412] dark:text-[#fdba74]">
                       Última consulta falhou; exibindo o dado anterior.
                     </p>
                   )}

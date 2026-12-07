@@ -196,10 +196,10 @@ export default function HistoricoChart({
   return (
     <section className={className} aria-labelledby="titulo-historico">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="titulo-historico" className="titulo-secao text-xl font-bold">
+        <h2 id="titulo-historico" className="text-xl font-bold text-white">
           Histórico de Variação do Nível da Água
         </h2>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
           {(['1', '2'] as const).map((opcao) => (
             <button
               key={opcao}
@@ -269,7 +269,7 @@ export default function HistoricoChart({
                   <BarChart
                     data={pontos}
                     margin={{ top: 36, right: 16, left: 0, bottom: 0 }}
-                    barCategoryGap="20%"
+                    barCategoryGap="10%"
                   >
                     <CartesianGrid
                       strokeDasharray="3 6"
@@ -314,7 +314,7 @@ export default function HistoricoChart({
                       dataKey="nivelCm"
                       name="Média mensal do nível da água"
                       radius={[4, 4, 0, 0]}
-                      maxBarSize={88}
+                      maxBarSize={120}
                       activeBar={{ fill: corDestaque }}
                       isAnimationActive={false}
                     >

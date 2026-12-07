@@ -75,12 +75,12 @@ export const ESTADOS_TOTEM_JARDIM: readonly NivelAlerta[] = [
   'SECO',
 ]
 
-/** Cores digitais oficiais de cada estado de alerta (Guia de Estilo). */
+/** Cores digitais oficiais de cada estado de alerta, alinhadas ao Figma. */
 export const CORES_ESTADO: Record<NivelAlerta, string> = {
-  SECO: '#E4B739',
-  ENCHENDO: '#39E4BC',
-  TRANSBORDANDO: '#4CC7F8',
-  ALAGADO: '#1417B1',
+  SECO: '#94630F',
+  ENCHENDO: '#A7FFEA',
+  TRANSBORDANDO: '#006083',
+  ALAGADO: '#122663',
 }
 
 export interface InformacoesAlerta {
@@ -88,7 +88,7 @@ export interface InformacoesAlerta {
   subtitulo: string
   descricao: string
   cor: string
-  /** Cor de texto com contraste adequado sobre `cor` (âmbar e turquesa pedem texto escuro). */
+  /** Cor de texto com contraste adequado sobre `cor`. */
   corTexto: string
   nivel: NivelAlerta
 }
@@ -127,7 +127,7 @@ const INFORMACOES_POR_NIVEL: Record<NivelAlerta, Omit<InformacoesAlerta, 'nivel'
     descricao:
       'Sensor do totem físico do Jardim Sentinela identifica nível de água baixo, abaixo do habitual. O jardim segue drenando normalmente e não requer ação imediata.',
     cor: CORES_ESTADO.SECO,
-    corTexto: '#333333',
+    corTexto: '#FFFFFF',
   },
   ENCHENDO: {
     titulo: 'Enchendo',
@@ -143,7 +143,7 @@ const INFORMACOES_POR_NIVEL: Record<NivelAlerta, Omit<InformacoesAlerta, 'nivel'
     descricao:
       'Sensor do totem físico do Jardim Sentinela identifica nível de água acima da capacidade de contenção. A água pode extravasar para a área de circulação; acompanhe o nível e acione a equipe de manutenção.',
     cor: CORES_ESTADO.TRANSBORDANDO,
-    corTexto: '#333333',
+    corTexto: '#FFFFFF',
   },
   ALAGADO: {
     titulo: 'Alagado',
@@ -237,7 +237,7 @@ export interface InformacoesTendencia {
 const TENDENCIA_INDISPONIVEL: InformacoesTendencia = {
   titulo: 'Indisponível',
   descricao: 'A API não informou a tendência para este jardim.',
-  cor: '#071D41',
+  cor: '#504E4E',
   corTexto: '#ffffff',
   disponivel: false,
 }
@@ -246,43 +246,43 @@ export const INFORMACOES_TENDENCIA: Record<TendenciaApi, InformacoesTendencia> =
   SUBINDO: {
     titulo: 'Subindo',
     descricao: 'O nível subiu além da tolerância nas leituras mais recentes.',
-    cor: '#4CC7F8',
-    corTexto: '#333333',
+    cor: '#006083',
+    corTexto: '#FFFFFF',
     disponivel: true,
   },
   ESTAVEL: {
     titulo: 'Estável',
     descricao:
       'A variação entre a primeira e a última leitura ficou dentro da tolerância; não significa que o nível ficou parado.',
-    cor: '#E4B739',
-    corTexto: '#333333',
+    cor: '#94630F',
+    corTexto: '#FFFFFF',
     disponivel: true,
   },
   DESCENDO: {
     titulo: 'Descendo',
     descricao: 'O nível desceu além da tolerância nas leituras mais recentes.',
-    cor: '#39E4BC',
+    cor: '#A7FFEA',
     corTexto: '#333333',
     disponivel: true,
   },
   INSUFICIENTE: {
     titulo: 'Poucos dados',
     descricao: 'Ainda não há leituras suficientes para calcular a tendência.',
-    cor: '#071D41',
+    cor: '#504E4E',
     corTexto: '#ffffff',
     disponivel: true,
   },
   INDETERMINADO: {
     titulo: 'Indeterminado',
     descricao: 'Não foi possível determinar a direção da variação com as leituras disponíveis.',
-    cor: '#071D41',
+    cor: '#504E4E',
     corTexto: '#ffffff',
     disponivel: true,
   },
   DESATUALIZADO: {
     titulo: 'Sem dados recentes',
     descricao: 'A última leitura recebida está mais antiga que o limite configurado na API.',
-    cor: '#1417B1',
+    cor: '#B92905',
     corTexto: '#ffffff',
     disponivel: true,
   },

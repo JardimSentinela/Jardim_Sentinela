@@ -124,7 +124,7 @@
   }
 
   ::selection {
-    @apply bg-[#39e4bc]/30 text-[#333333];
+    @apply bg-[#a7ffea]/30 text-[#333333];
   }
 
   ::-webkit-scrollbar {
