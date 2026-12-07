@@ -132,7 +132,9 @@ export default function Navbar({
               }`}
             >
               <span
-                className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+                className={`absolute left-1 top-1 h-4 w-4 rounded-full shadow-sm transition-transform ${
+                  temaEscuro ? 'bg-white' : 'bg-[#333333]'
+                } ${
                   temaEscuro ? 'translate-x-4' : 'translate-x-0'
                 }`}
               />

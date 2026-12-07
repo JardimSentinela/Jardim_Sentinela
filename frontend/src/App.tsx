@@ -56,7 +56,7 @@ function StatusConexao({
   const cor = verificando
     ? 'text-[var(--cor-texto-suave)] dark:text-white/80'
     : conectado
-      ? 'text-[var(--cor-texto-forte)]'
+      ? 'text-[var(--cor-texto-forte)] dark:text-white'
       : 'text-[#1417B1] dark:text-white'
 
   return (

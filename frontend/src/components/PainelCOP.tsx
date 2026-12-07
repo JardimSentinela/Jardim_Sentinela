@@ -314,7 +314,7 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
                 onClick={() => setSemestre(opcao)}
                 className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
                   semestre === opcao
-                    ? 'border-[var(--cor-foco)] bg-[var(--cor-foco)] text-[var(--cor-texto-forte)]'
+                    ? 'border-[#747272] bg-[#747272] text-white'
                     : 'border-[var(--cor-borda)] bg-[var(--cor-superficie)] text-[var(--cor-texto)] hover:bg-[var(--cor-superficie-suave)]'
                 }`}
               >
