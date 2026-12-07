@@ -146,7 +146,6 @@ export default function HistoricoChart({
     [pontos],
   )
   const dominioMax = calcularDominioEixoY(maximoPonto)
-  const larguraMinima = Math.max(768, pontos.length * 104)
 
   const textoResumo = error && pontos.length === 0
     ? 'Não foi possível carregar as leituras deste jardim.'
@@ -188,7 +187,7 @@ export default function HistoricoChart({
             <div className="h-6 w-80 max-w-full animate-pulse rounded-lg bg-[var(--cor-superficie-forte)]" />
             <div className="h-9 w-44 animate-pulse rounded-full bg-[var(--cor-superficie-forte)]" />
           </div>
-          <div className="mt-6 h-[320px] animate-pulse rounded-xl bg-[var(--cor-superficie-suave)]" />
+          <div className="mt-6 h-[260px] animate-pulse rounded-xl bg-[var(--cor-superficie-suave)] sm:h-[320px]" />
         </div>
       </section>
     )
@@ -231,7 +230,7 @@ export default function HistoricoChart({
 
       <div className="card mt-4 p-4 sm:p-6">
         {error && historico.length === 0 ? (
-          <div className="flex h-[320px] flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-[var(--cor-borda)] bg-[var(--cor-superficie-suave)] p-4 text-center">
+          <div className="flex h-[260px] flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-[var(--cor-borda)] bg-[var(--cor-superficie-suave)] p-4 text-center sm:h-[320px]">
             <p className="text-sm font-semibold text-[var(--cor-texto-forte)]">
               Não foi possível carregar o histórico
             </p>
@@ -250,7 +249,7 @@ export default function HistoricoChart({
             )}
           </div>
         ) : pontos.length === 0 ? (
-          <div className="flex h-[320px] flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-[var(--cor-borda)] text-center">
+          <div className="flex h-[260px] flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-[var(--cor-borda)] text-center sm:h-[320px]">
             <p className="text-sm font-medium text-[var(--cor-texto)]">
               Sem leituras para exibir neste semestre
             </p>
@@ -260,12 +259,12 @@ export default function HistoricoChart({
           </div>
         ) : (
           <div className="overflow-x-auto pb-1">
-            <div className="relative" style={{ minWidth: `${larguraMinima}px` }}>
+            <div className="relative w-full min-w-0">
               <MdArrowUpward
                 className="pointer-events-none absolute left-[64px] top-3 h-5 w-5 -translate-x-1/2 text-[var(--cor-texto-suave)]"
                 aria-hidden="true"
               />
-              <div className="h-[360px]">
+              <div className="h-[280px] sm:h-[360px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={pontos}
@@ -281,16 +280,16 @@ export default function HistoricoChart({
                       dataKey="rotulo"
                       tickLine={false}
                       axisLine={{ stroke: 'var(--cor-borda)' }}
-                      tick={{ fill: 'var(--cor-texto-suave)', fontSize: 20 }}
+                      tick={{ fill: 'var(--cor-texto-suave)', fontSize: 12 }}
                       interval={0}
                     />
                     <YAxis
-                      width={88}
+                      width={60}
                       domain={[0, dominioMax]}
                       ticks={dominioMax === NIVEL_MAXIMO_JARDIM_CM ? TICKS_Y : undefined}
                       tickLine={false}
                       axisLine={{ stroke: 'var(--cor-borda)' }}
-                      tick={{ fill: 'var(--cor-texto-suave)', fontSize: 20 }}
+                      tick={{ fill: 'var(--cor-texto-suave)', fontSize: 12 }}
                       tickFormatter={(valor) => `${valor} cm`}
                     />
                     <Tooltip

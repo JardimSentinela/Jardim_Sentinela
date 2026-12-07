@@ -88,12 +88,12 @@ export default function Navbar({
 
   return (
     <header className="border-b border-[var(--cor-borda)] bg-[var(--cor-superficie)] shadow-[0px_4px_4px_0px_rgba(51,51,51,0.1)]">
-      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-          <div className="flex items-center gap-4">
-            <img src={logo1} alt="Logo Jardim Sentinela" className="h-10 w-10" />
+      <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2 sm:gap-x-6 sm:gap-y-4 sm:py-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+            <img src={logo1} alt="Logo Jardim Sentinela" className="h-8 w-8 shrink-0 sm:h-10 sm:w-10" />
             <div>
-              <div className="font-display text-lg font-bold leading-tight text-[var(--cor-texto-forte)]">
+              <div className="font-display text-base font-bold leading-tight text-[var(--cor-texto-forte)] sm:text-lg">
                 Jardim Sentinela
               </div>
               <p className="text-sm text-[var(--cor-texto-suave)]">
@@ -102,21 +102,22 @@ export default function Navbar({
             </div>
           </div>
 
-          <div className="order-3 flex w-full flex-wrap items-center justify-center gap-4 lg:order-none lg:w-auto">
+          <div className="flex shrink-0 items-center justify-center gap-2 sm:gap-4">
             <button
               type="button"
+              aria-label="Ativar modo claro"
               onClick={() => onDefinirTema(false)}
               aria-pressed={!temaEscuro}
-              className={`text-sm transition-colors ${
+              className={`hidden rounded p-1 text-xs transition-colors sm:inline-flex sm:p-0 sm:text-sm ${
                 temaEscuro
                   ? 'text-[var(--cor-texto-suave)] hover:text-[var(--cor-texto-forte)]'
                   : 'font-semibold text-[var(--cor-texto-forte)]'
               }`}
             >
-              Modo Claro
+              <span className="hidden sm:inline">Modo Claro</span>
             </button>
             <MdLightMode
-              className="h-5 w-5 text-[var(--cor-texto-forte)]"
+              className="hidden h-5 w-5 text-[var(--cor-texto-forte)] sm:block"
               aria-hidden="true"
             />
             <button
@@ -139,34 +140,35 @@ export default function Navbar({
                 }`}
               />
             </button>
-            <MdDarkMode className="h-5 w-5 text-[var(--cor-texto-forte)]" aria-hidden="true" />
+            <MdDarkMode className="hidden h-5 w-5 text-[var(--cor-texto-forte)] sm:block" aria-hidden="true" />
             <button
               type="button"
+              aria-label="Ativar modo escuro"
               onClick={() => onDefinirTema(true)}
               aria-pressed={temaEscuro}
-              className={`text-sm transition-colors ${
+              className={`hidden rounded p-1 text-xs transition-colors sm:inline-flex sm:p-0 sm:text-sm ${
                 temaEscuro
                   ? 'font-semibold text-[var(--cor-texto-forte)]'
                   : 'text-[var(--cor-texto-suave)] hover:text-[var(--cor-texto-forte)]'
               }`}
             >
-              Modo Escuro
+              <span className="hidden sm:inline">Modo Escuro</span>
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-4 text-sm text-[var(--cor-texto)] lg:justify-self-end">
-            <span className="inline-flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center justify-start gap-x-4 gap-y-1 text-xs text-[var(--cor-texto)] sm:w-auto sm:justify-end sm:gap-4 sm:text-sm lg:justify-self-end">
+            <span className="inline-flex items-center gap-1.5 sm:gap-2">
               <MdCalendarToday className="h-5 w-5 text-[var(--cor-texto-suave)]" aria-hidden="true" />
               Data <strong className="font-semibold">{formatarData(agora)}</strong>
             </span>
-            <span className="inline-flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 sm:gap-2">
               <MdSchedule className="h-5 w-5 text-[var(--cor-texto-suave)]" aria-hidden="true" />
               Hora <strong className="font-semibold tabular-nums">{formatarHora(agora)}</strong>
             </span>
           </div>
         </div>
 
-        <nav aria-label="Painéis" className="flex flex-wrap items-center gap-2 pt-2">
+        <nav aria-label="Painéis" className="flex flex-wrap items-center gap-1 pt-1 sm:gap-2 sm:pt-2">
           <div role="tablist" aria-label="Painéis disponíveis" className="flex flex-wrap items-center gap-2">
             {abas.map((aba) => {
               const ativa = abaAtivaId === aba.id
@@ -178,7 +180,7 @@ export default function Navbar({
                     role="tab"
                     aria-selected={ativa}
                     onClick={() => onMudarAba(aba.id)}
-                    className={`relative border-b-4 px-4 py-3 text-sm font-semibold transition-colors ${
+                    className={`relative border-b-4 px-3 py-2 text-xs font-semibold transition-colors sm:px-4 sm:py-3 sm:text-sm ${
                       ativa
                         ? 'border-[var(--cor-foco)] text-[var(--cor-texto-forte)]'
                         : 'border-transparent text-[var(--cor-texto-suave)] hover:border-[var(--cor-borda-forte)] hover:text-[var(--cor-texto-forte)]'
@@ -208,7 +210,7 @@ export default function Navbar({
               aria-haspopup="menu"
               aria-expanded={menuAdicionarAberto}
               onClick={() => setMenuAdicionarAberto((aberto) => !aberto)}
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--cor-borda)] text-[var(--cor-texto-forte)] hover:bg-[var(--cor-superficie-suave)]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--cor-borda)] text-[var(--cor-texto-forte)] hover:bg-[var(--cor-superficie-suave)] sm:h-12 sm:w-12"
             >
               <MdAdd className="h-7 w-7" aria-hidden="true" />
             </button>

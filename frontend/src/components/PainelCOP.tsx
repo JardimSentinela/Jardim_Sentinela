@@ -98,6 +98,7 @@ const DADOS_CHUVA: readonly DadoChuva[] = [
   { mesNumero: 5, mes: 'Junho', chuvaMm: 95.2 },
   { mesNumero: 6, mes: 'Julho', chuvaMm: 78.6 },
 ]
+const MESES_CURTOS = ['Jan.', 'Fev.', 'Mar.', 'Abr.', 'Mai.', 'Jun.', 'Jul.']
 
 function formatarDecimal(valor: number): string {
   return valor.toLocaleString('pt-BR', {
@@ -338,16 +339,16 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
             : `Sem dados disponíveis no ${semestre}º semestre.`}
         </p>
 
-        <div className="mt-4 overflow-x-auto pb-1">
+        <div className="mt-4 w-full min-w-0 pb-1">
           {dadosSemestre.length === 0 ? (
-            <div className="flex h-[320px] min-w-[640px] items-center justify-center rounded-xl border border-dashed border-[var(--cor-borda)] text-center">
+            <div className="flex h-[280px] items-center justify-center rounded-xl border border-dashed border-[var(--cor-borda)] text-center sm:h-[320px]">
               <p className="px-4 text-sm text-[var(--cor-texto-suave)]">
                 Não há leituras COP disponíveis neste semestre.
               </p>
             </div>
           ) : (
-            <div className="relative min-w-[768px]">
-              <div className="h-[360px]">
+            <div className="relative w-full min-w-0">
+              <div className="h-[280px] sm:h-[360px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={dadosSemestre}
@@ -361,13 +362,16 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
                     />
                     <XAxis
                       dataKey="mes"
+                      tickFormatter={(mes, indice) =>
+                        MESES_CURTOS[dadosSemestre[indice]?.mesNumero ?? -1] ?? mes
+                      }
                       tickLine={false}
                       axisLine={{ stroke: 'var(--cor-borda)' }}
-                      tick={{ fill: 'var(--cor-texto-suave)', fontSize: 20 }}
+                      tick={{ fill: 'var(--cor-texto-suave)', fontSize: 12 }}
                       interval={0}
                     />
                     <YAxis
-                      width={88}
+                      width={60}
                       domain={[0, dominioChuva]}
                       ticks={Array.from(
                         { length: dominioChuva / 25 + 1 },
@@ -375,7 +379,7 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
                       )}
                       tickLine={false}
                       axisLine={{ stroke: 'var(--cor-borda)' }}
-                      tick={{ fill: 'var(--cor-texto-suave)', fontSize: 20 }}
+                      tick={{ fill: 'var(--cor-texto-suave)', fontSize: 12 }}
                       tickFormatter={(valor) => `${valor} mm`}
                     />
                     <Tooltip
