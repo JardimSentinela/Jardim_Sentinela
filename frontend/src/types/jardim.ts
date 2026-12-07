@@ -254,7 +254,7 @@ export const INFORMACOES_TENDENCIA: Record<TendenciaApi, InformacoesTendencia> =
     titulo: 'Estável',
     descricao:
       'A variação entre a primeira e a última leitura ficou dentro da tolerância; não significa que o nível ficou parado.',
-    cor: '#94630F',
+    cor: '#504E4E',
     corTexto: '#FFFFFF',
     disponivel: true,
   },
