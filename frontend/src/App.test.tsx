@@ -240,10 +240,10 @@ describe('App — integração com a API', () => {
     })
     expect(
       within(grafico).getByText(
-        '3 leitura(s) recebida(s) da API, da mais antiga para a mais recente.',
+        'Média mensal do nível em 1 mês(es) com leitura, no 2º semestre de 2026.',
       ),
     ).toBeInTheDocument()
-    expect(fetchHistoricoMock).toHaveBeenCalledWith('J02', 100, false)
+    expect(fetchHistoricoMock).toHaveBeenCalledWith('J02', 1000, false)
   })
 
   it('trata histórico vazio para jardim selecionado sem quebrar a interface', async () => {
@@ -262,10 +262,12 @@ describe('App — integração com a API', () => {
     const statusJ03 = await screen.findByRole('region', { name: 'Jardim J03' })
     expect(within(statusJ03).getByText('Estado Atual: Transbordando')).toBeInTheDocument()
 
-    expect(await screen.findByText('Sem leituras para exibir')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Sem leituras para exibir neste semestre'),
+    ).toBeInTheDocument()
     expect(
       screen.getByText(
-        'O histórico aparece aqui assim que a API registrar leituras deste jardim.',
+        'Os meses sem dados ficam fora do gráfico.',
       ),
     ).toBeInTheDocument()
   })
@@ -308,7 +310,9 @@ describe('App — integração com a API', () => {
     expect(
       screen.queryByText(/Não foi possível atualizar o jardim/),
     ).not.toBeInTheDocument()
-    expect(await screen.findByText('Sem leituras para exibir')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Sem leituras para exibir neste semestre'),
+    ).toBeInTheDocument()
   })
 
   it('mantém o histórico visível quando o detalhe do jardim falha', async () => {
@@ -326,12 +330,40 @@ describe('App — integração com a API', () => {
     ).toBeInTheDocument()
     expect(
       await screen.findByText(
-        '2 leitura(s) recebida(s) da API, da mais antiga para a mais recente.',
+        'Média mensal do nível em 1 mês(es) com leitura, no 2º semestre de 2026.',
       ),
     ).toBeInTheDocument()
     expect(
       screen.queryByText('Não foi possível carregar o histórico'),
     ).not.toBeInTheDocument()
+  })
+
+  it('preserva a seleção de jardim de forma independente em cada aba', async () => {
+    const user = userEvent.setup()
+
+    render(<App />)
+
+    await screen.findByRole('region', { name: 'Jardim J01' })
+    const seletor = screen.getByRole('combobox', { name: /Selecione o Jardim/i })
+    await user.selectOptions(seletor, 'J02')
+    await screen.findByRole('region', { name: 'Jardim J02' })
+
+    await user.click(screen.getByRole('button', { name: 'Adicionar painel' }))
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Painel Jardim Sentinela' }),
+    )
+
+    const abaSecundaria = screen.getByRole('tab', {
+      name: 'Painel Jardim Sentinela 2',
+    })
+    await user.selectOptions(seletor, 'J03')
+    await screen.findByRole('region', { name: 'Jardim J03' })
+
+    await user.click(screen.getByRole('tab', { name: 'Painel Jardim Sentinela' }))
+    expect(seletor).toHaveValue('J02')
+
+    await user.click(abaSecundaria)
+    expect(seletor).toHaveValue('J03')
   })
 
   it('mostra o erro do histórico sem esconder o estado do jardim', async () => {
