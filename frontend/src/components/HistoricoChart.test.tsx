@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import HistoricoChart from './HistoricoChart'
@@ -77,10 +77,12 @@ describe('HistoricoChart', () => {
         name: 'Histórico de Variação do Nível da Água',
       }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Sem leituras para exibir')).toBeInTheDocument()
+    expect(
+      screen.getByText('Sem leituras para exibir neste semestre'),
+    ).toBeInTheDocument()
     expect(
       screen.getByText(
-        'O histórico aparece aqui assim que a API registrar leituras deste jardim.',
+        'Os meses sem dados ficam fora do gráfico.',
       ),
     ).toBeInTheDocument()
     expect(
@@ -135,7 +137,7 @@ describe('HistoricoChart', () => {
 
     expect(
       screen.getByText(
-        '3 leitura(s) recebida(s) da API, da mais antiga para a mais recente.',
+        'Média mensal do nível em 1 mês(es) com leitura, no 2º semestre de 2026.',
       ),
     ).toBeInTheDocument()
 
@@ -145,30 +147,17 @@ describe('HistoricoChart', () => {
     expect(botaoDownload).not.toBeDisabled()
   })
 
-  it('permite alternar a janela de visualização das leituras', async () => {
+  it('permite alternar entre os semestres', async () => {
     const user = userEvent.setup()
 
     render(<HistoricoChart jardimId="J01" historico={LEITURAS_EXEMPLO} />)
 
-    const botaoMenu = screen.getByRole('button', {
-      name: /Últimas 20 leituras/i,
-    })
-    expect(botaoMenu).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '2º Semestre' }))
+    expect(screen.getByText(/1 mês\(es\) com leitura/)).toBeInTheDocument()
 
-    await user.click(botaoMenu)
-
-    const listbox = screen.getByRole('listbox', {
-      name: 'Selecionar janela de leituras',
-    })
-    expect(listbox).toBeInTheDocument()
-
-    const opcaoTodas = within(listbox).getByRole('option', {
-      name: /Todas as leituras/i,
-    })
-    await user.click(opcaoTodas)
-
+    await user.click(screen.getByRole('button', { name: '1º Semestre' }))
     expect(
-      screen.getByRole('button', { name: /Todas as leituras/i }),
+      screen.getByText('Sem leituras para exibir neste semestre'),
     ).toBeInTheDocument()
   })
 
@@ -194,6 +183,7 @@ describe('HistoricoChart', () => {
 
     render(<HistoricoChart jardimId="J01" historico={LEITURAS_EXEMPLO} />)
 
+    await user.click(screen.getByRole('button', { name: '2º Semestre' }))
     const botaoDownload = screen.getByRole('button', {
       name: /Baixar Histórico/i,
     })
@@ -206,28 +196,14 @@ describe('HistoricoChart', () => {
     )
   })
 
-  it('informa quantas leituras estão em exibição quando a janela limita o total', async () => {
+  it('resume os meses com leituras no semestre selecionado', async () => {
     const user = userEvent.setup()
 
     render(<HistoricoChart jardimId="J01" historico={gerarLeituras(35)} />)
 
+    await user.click(screen.getByRole('button', { name: '2º Semestre' }))
     expect(
-      screen.getByText(
-        '20 de 35 leitura(s) carregada(s), da mais antiga para a mais recente.',
-      ),
-    ).toBeInTheDocument()
-
-    await user.click(
-      screen.getByRole('button', { name: /Últimas 20 leituras/i }),
-    )
-    await user.click(
-      screen.getByRole('option', { name: /Todas as leituras carregadas/i }),
-    )
-
-    expect(
-      screen.getByText(
-        '35 leitura(s) recebida(s) da API, da mais antiga para a mais recente.',
-      ),
+      screen.getByText('Média mensal do nível em 1 mês(es) com leitura, no 2º semestre de 2026.'),
     ).toBeInTheDocument()
   })
 
@@ -239,7 +215,7 @@ describe('HistoricoChart', () => {
     expect(calcularDominioEixoY(Number.NaN)).toBe(50)
   })
 
-  it('exporta as leituras em ordem cronológica', async () => {
+  it('exporta a média mensal e a quantidade de leituras do semestre', async () => {
     const user = userEvent.setup()
     const blobsCapturados: Blob[] = []
     const originalCreateElement = document.createElement.bind(document)
@@ -258,6 +234,7 @@ describe('HistoricoChart', () => {
     vi.spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {})
 
     render(<HistoricoChart jardimId="J01" historico={LEITURAS_EXEMPLO} />)
+    await user.click(screen.getByRole('button', { name: '2º Semestre' }))
     await user.click(screen.getByRole('button', { name: /Baixar Histórico/i }))
 
     const blob = blobsCapturados[0]
@@ -268,9 +245,12 @@ describe('HistoricoChart', () => {
 
     const texto = await lerBlob(blob)
     const linhas = texto.split('\r\n')
-    const niveis = linhas.slice(1).map((linha) => linha.split(';')[1])
-
-    expect(linhas[0]).toContain('data_hora')
-    expect(niveis).toEqual(['"15"', '"20"', '"25.5"'])
+    expect(linhas[0]).toContain('media_nivel_cm')
+    expect(linhas[1]?.split(';')).toEqual([
+      '"Novembro"',
+      '"2026"',
+      '"20,2"',
+      '"3"',
+    ])
   })
 })

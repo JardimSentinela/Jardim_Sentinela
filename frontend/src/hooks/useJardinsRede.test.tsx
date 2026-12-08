@@ -116,6 +116,40 @@ describe('useJardinsRede', () => {
     expect(result.current.itens.filter((item) => item.jardim)).toHaveLength(3)
   })
 
+  it('não marca a API como indisponível quando todos os jardins ainda não têm leituras', async () => {
+    fetchJardimMock.mockRejectedValue(
+      new ApiError('Jardim sem leituras.', 404, 'JARDIM_NAO_ENCONTRADO'),
+    )
+
+    const { result } = renderHook(() =>
+      useJardinsRede(JARDINS_MONITORADOS, { intervaloPollingMs: 60_000 }),
+    )
+
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    expect(result.current.error).toBeNull()
+    expect(result.current.itens).toHaveLength(4)
+    expect(
+      result.current.itens.every(
+        (item) => item.erro instanceof ApiError && item.erro.status === 404,
+      ),
+    ).toBe(true)
+  })
+
+  it('mantém o erro global para um 404 que não indica jardim sem leituras', async () => {
+    fetchJardimMock.mockRejectedValue(
+      new ApiError('Rota não encontrada.', 404, 'ROTA_NAO_ENCONTRADA'),
+    )
+
+    const { result } = renderHook(() =>
+      useJardinsRede(JARDINS_MONITORADOS, { intervaloPollingMs: 60_000 }),
+    )
+
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    expect(result.current.error).toBeInstanceOf(ApiError)
+  })
+
   it('expõe erro global quando nenhum jardim pôde ser consultado', async () => {
     fetchJardimMock.mockRejectedValue(new ApiError('API fora do ar', 0, 'REDE'))
 

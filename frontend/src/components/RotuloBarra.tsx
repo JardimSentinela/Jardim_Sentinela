@@ -43,7 +43,7 @@ export default function RotuloBarra({
       y={baseY - 6}
       textAnchor="middle"
       fill="var(--cor-texto-suave)"
-      fontSize={11}
+      fontSize={12}
     >
       {`${texto} ${sufixo}`}
     </text>

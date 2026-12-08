@@ -1,5 +1,8 @@
-import { Battery, CalendarDays, Clock3, Droplets } from 'lucide-react'
-import { formatarDataHora, NIVEL_MAXIMO_JARDIM_CM } from '../types/jardim'
+import IconeMaterial from './IconeMaterial'
+import {
+  formatarDataHora,
+  NIVEL_MAXIMO_JARDIM_CM,
+} from '../types/jardim'
 import type { JardimResponse } from '../types/jardim'
 
 interface DadosJardimCardProps {
@@ -15,6 +18,8 @@ interface DadosJardimCardProps {
  * de alerta continuam vindo dos tipos compartilhados.
  */
 const LIMITE_EXIBIDO_CM = NIVEL_MAXIMO_JARDIM_CM
+const COR_NIVEL_AGUA = '#05B911'
+const COR_BATERIA = '#94630F'
 
 function formatarDecimal(valor: number, casas: number): string {
   return valor.toLocaleString('pt-BR', {
@@ -86,13 +91,18 @@ export default function DadosJardimCard({
 
   if (!jardim) {
     return (
-      <section
-        className={`card flex h-full min-h-[280px] flex-col justify-center gap-2 p-4 sm:p-6 ${className}`}
-      >
-        <h2 className="text-xl font-bold">Dados do Jardim</h2>
-        <p className="text-sm text-[var(--cor-texto-suave)]">
-          Aguardando a primeira leitura do sensor.
-        </p>
+      <section className={className} aria-labelledby="titulo-dados-jardim">
+        <h2
+          id="titulo-dados-jardim"
+          className="titulo-secao mb-3 text-xl font-bold"
+        >
+          Dados do Jardim
+        </h2>
+        <div className="card flex h-full min-h-[280px] flex-col justify-center gap-2 p-4 sm:p-6">
+          <p className="text-sm text-[var(--cor-texto-suave)]">
+            Aguardando a primeira leitura do sensor.
+          </p>
+        </div>
       </section>
     )
   }
@@ -101,84 +111,102 @@ export default function DadosJardimCard({
   const bateria = Math.min(100, Math.max(0, jardim.bateria))
   const percentualNivel = (nivelCm / LIMITE_EXIBIDO_CM) * 100
   const acimaDaEscala = nivelCm > LIMITE_EXIBIDO_CM
-  const corBateria = bateria >= 30 ? '#30e4bc' : '#e4b739'
   const { data, hora } = formatarDataHora(jardim.ultimaLeituraEm ?? '')
   const temData = data !== '--'
+  const rotuloAtualizacao = temData
+    ? `Última atualização: ${data} · ${hora}`
+    : 'Aguardando primeira atualização.'
 
   return (
-    <section
-      className={`card flex h-full flex-col p-4 sm:p-6 ${className}`}
-      aria-labelledby="titulo-dados-jardim"
-    >
-      <h2 id="titulo-dados-jardim" className="text-xl font-bold">
+    <section className={className} aria-labelledby="titulo-dados-jardim">
+      <h2
+        id="titulo-dados-jardim"
+        className="titulo-secao mb-3 text-xl font-bold"
+      >
         Dados do Jardim
       </h2>
 
-      <header className="mt-4 flex flex-col gap-2 border-b border-[var(--cor-borda)] pb-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-        <h3 className="text-lg font-semibold">Jardim {jardim.jardimId}</h3>
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--cor-texto-suave)] sm:justify-end sm:text-sm">
-          <span>{temData ? 'Informação Atualizada em:' : 'Aguardando leitura'}</span>
-          {temData && (
-            <>
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarDays className="h-4 w-4" aria-hidden="true" />
-                Data {data}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock3 className="h-4 w-4" aria-hidden="true" />
-                Hora {hora}
-              </span>
-            </>
-          )}
-        </p>
-      </header>
+      <div className="card flex h-full flex-col p-4 sm:p-6">
+        <header className="flex flex-col gap-4 border-b border-[var(--cor-borda)] pb-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+          <h3 className="text-lg font-semibold">Jardim {jardim.jardimId}</h3>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--cor-texto-suave)] lg:justify-end">
+            <span>{temData ? 'Informação Atualizada em:' : 'Aguardando leitura'}</span>
+            {temData && (
+              <>
+                <span className="inline-flex items-center gap-2">
+                  <IconeMaterial nome="calendar_today" tamanho={16} />
+                  Data {data}
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <IconeMaterial nome="schedule" tamanho={16} />
+                  Hora {hora}
+                </span>
+              </>
+            )}
+          </p>
+        </header>
 
-      <div className="flex flex-1 flex-col justify-center gap-6 py-6">
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 text-sm font-medium text-[var(--cor-texto)]">
-              <Droplets className="h-5 w-5 text-[#005b7f]" aria-hidden="true" />
-              Nível de Água
-            </span>
-            <span className="font-brand text-2xl font-bold tabular-nums text-[var(--cor-texto-forte)]">
-              {formatarNivelCm(nivelCm)}
-            </span>
-          </div>
-          <div className="mt-2">
-            <BarraProgresso
-              percentual={percentualNivel}
-              cor="linear-gradient(90deg, #4cc7fb 0%, #005b7f 100%)"
-              rotulo="Nível de água"
-            />
-            <div className="mt-2 flex items-center justify-between text-xs text-[var(--cor-texto-suave)]">
-              <span>0 cm</span>
-              <span className="font-medium text-[var(--cor-texto)]">
-                {acimaDaEscala && <span className="mr-2">acima da escala ·</span>}
-                {LIMITE_EXIBIDO_CM} cm (fim da escala)
+        <div className="flex flex-1 flex-col justify-center gap-6 py-6">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-[var(--cor-texto)]">
+                <IconeMaterial
+                  nome="water_drop"
+                  tamanho={20}
+                  className="text-[var(--cor-texto-forte)]"
+                />
+                Nível de Água
+              </span>
+              <span className="font-brand text-2xl font-bold tabular-nums text-[var(--cor-texto-forte)]">
+                {formatarNivelCm(nivelCm)}
               </span>
             </div>
+            <div className="mt-2">
+              <BarraProgresso
+                percentual={percentualNivel}
+                cor={COR_NIVEL_AGUA}
+                rotulo="Nível de água"
+              />
+              <div className="mt-2 flex items-center justify-between text-xs text-[var(--cor-texto-suave)]">
+                <span>0 cm</span>
+                <span className="font-medium text-[var(--cor-texto)]">
+                  {acimaDaEscala && <span className="mr-2">acima da escala ·</span>}
+                  {LIMITE_EXIBIDO_CM} cm (fim da escala)
+                </span>
+              </div>
+              <p className="mt-2 text-xs text-[var(--cor-texto-suave)]">
+                {rotuloAtualizacao}
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 text-sm font-medium text-[var(--cor-texto)]">
-              <Battery className="h-5 w-5 text-[#071d41] dark:text-[#4cc7fb]" aria-hidden="true" />
-              Bateria Sensor Resistivo T1592
-            </span>
-            <span className="font-brand text-2xl font-bold tabular-nums text-[var(--cor-texto-forte)]">
-              {formatarDecimal(bateria, 0)}%
-            </span>
-          </div>
-          <div className="mt-2">
-            <BarraProgresso
-              percentual={bateria}
-              cor={corBateria}
-              rotulo="Carga da bateria"
-            />
-            <div className="mt-2 flex items-center justify-between text-xs text-[var(--cor-texto-suave)]">
-              <span>0%</span>
-              <span className="font-medium text-[var(--cor-texto)]">100% (total)</span>
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-[var(--cor-texto)]">
+                <IconeMaterial
+                  nome="battery_full"
+                  tamanho={20}
+                  className="text-[#333333]"
+                />
+                Bateria Sensor Resistivo T1592
+              </span>
+              <span className="font-brand text-2xl font-bold tabular-nums text-[var(--cor-texto-forte)]">
+                {formatarDecimal(bateria, 0)}%
+              </span>
+            </div>
+            <div className="mt-2">
+              <BarraProgresso
+                percentual={bateria}
+                cor={COR_BATERIA}
+                rotulo="Carga da bateria"
+              />
+              <div className="mt-2 flex items-center justify-between text-xs text-[var(--cor-texto-suave)]">
+                <span>0%</span>
+                <span className="font-medium text-[var(--cor-texto)]">100% (total)</span>
+              </div>
+              <p className="mt-2 text-xs text-[var(--cor-texto-suave)]">
+                {rotuloAtualizacao}
+              </p>
             </div>
           </div>
         </div>

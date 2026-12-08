@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fetchJardim } from '../services/api'
+import { ApiError, fetchJardim } from '../services/api'
 import type { JardimResponse } from '../types/jardim'
 
 /** Jardins exigidos no critério de aceite (J01–J04). */
@@ -30,6 +30,14 @@ export interface UseJardinsRedeResultado {
 
 function itensVazios(ids: readonly JardimMonitoradoId[]): JardimRedeItem[] {
   return ids.map((jardimId) => ({ jardimId, jardim: null, erro: null }))
+}
+
+function ehJardimSemLeituras(erro: unknown): boolean {
+  return (
+    erro instanceof ApiError &&
+    erro.status === 404 &&
+    erro.codigo === 'JARDIM_NAO_ENCONTRADO'
+  )
 }
 
 /**
@@ -97,7 +105,9 @@ export function useJardinsRede(
         )
 
         const todosFalharam = resultados.every(
-          (resultado) => resultado.status === 'rejected',
+          (resultado) =>
+            resultado.status === 'rejected' &&
+            !ehJardimSemLeituras(resultado.reason),
         )
         setError(
           todosFalharam && resultados[0]?.status === 'rejected'
