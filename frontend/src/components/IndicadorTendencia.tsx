@@ -1,4 +1,5 @@
-import { Clock3, HelpCircle, Minus, TrendingDown, TrendingUp } from 'lucide-react'
+import IconeMaterial from './IconeMaterial'
+import type { NomeIconeMaterial } from './IconeMaterial'
 import { informacoesTendencia, normalizarTendencia } from '../types/jardim'
 
 interface IndicadorTendenciaProps {
@@ -17,24 +18,24 @@ export default function IndicadorTendencia({
   const info = informacoesTendencia(tendencia)
   const normalizada = normalizarTendencia(tendencia)
 
-  const Icone =
+  const icone: NomeIconeMaterial =
     normalizada === 'SUBINDO'
-      ? TrendingUp
+      ? 'trending_up'
       : normalizada === 'DESCENDO'
-        ? TrendingDown
+        ? 'trending_down'
         : normalizada === 'ESTAVEL'
-          ? Minus
+          ? 'remove'
           : normalizada === 'DESATUALIZADO'
-            ? Clock3
-            : HelpCircle
+            ? 'schedule'
+            : 'help'
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full border border-[var(--cor-borda)] px-3 py-1 text-sm font-semibold ${className}`}
       style={{ backgroundColor: info.cor, color: info.corTexto }}
       title={info.descricao}
     >
-      <Icone className="h-3.5 w-3.5" aria-hidden="true" />
+      <IconeMaterial nome={icone} tamanho={16} />
       {info.titulo}
     </span>
   )

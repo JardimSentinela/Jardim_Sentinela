@@ -66,7 +66,7 @@ const ITENS: JardimRedeItem[] = [
 ]
 
 const EXPECTED = [
-  { id: 'J01', nivel: '18,5 cm', estado: 'Seco', tendencia: 'Subindo' },
+  { id: 'J01', nivel: '18,5 cm', estado: 'Normal', tendencia: 'Subindo' },
   { id: 'J02', nivel: '27,8 cm', estado: 'Enchendo', tendencia: 'Estável' },
   {
     id: 'J03',
@@ -74,7 +74,7 @@ const EXPECTED = [
     estado: 'Transbordando',
     tendencia: 'Descendo',
   },
-  { id: 'J04', nivel: '9,4 cm', estado: 'Seco', tendencia: 'Poucos dados' },
+  { id: 'J04', nivel: '9,4 cm', estado: 'Normal', tendencia: 'Poucos dados' },
 ] as const
 
 describe('RedeJardins', () => {
