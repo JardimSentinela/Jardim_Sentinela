@@ -1,4 +1,4 @@
-import { MdCalendarToday, MdSchedule } from 'react-icons/md'
+import IconeMaterial from './IconeMaterial'
 import IndicadorTendencia from './IndicadorTendencia'
 import {
   CORES_ESTADO,
@@ -168,11 +168,11 @@ export default function StatusCard({
         <p className="flex max-w-full flex-wrap items-center gap-x-4 gap-y-2 text-sm opacity-90 lg:justify-end lg:text-right">
           <span>Informação atualizada em:</span>
           <span className="inline-flex items-center gap-2">
-            <MdCalendarToday className="h-4 w-4" aria-hidden="true" />
+            <IconeMaterial nome="calendar_today" tamanho={16} />
             Data {data}
           </span>
           <span className="inline-flex items-center gap-2">
-            <MdSchedule className="h-4 w-4" aria-hidden="true" />
+            <IconeMaterial nome="schedule" tamanho={16} />
             Hora {hora}
           </span>
         </p>

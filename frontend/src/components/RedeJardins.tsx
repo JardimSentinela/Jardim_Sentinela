@@ -1,4 +1,4 @@
-import { MdRefresh, MdWarning } from 'react-icons/md'
+import IconeMaterial from './IconeMaterial'
 import IndicadorTendencia from './IndicadorTendencia'
 import type { JardimRedeItem, JardimMonitoradoId } from '../hooks/useJardinsRede'
 import { ApiError } from '../services/api'
@@ -74,7 +74,7 @@ function CartaoVazio({ item }: { item: JardimRedeItem }) {
   return (
     <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
       <div className="col-span-2 flex items-start gap-2 text-[var(--cor-texto-suave)]">
-        <MdWarning className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+        <IconeMaterial nome="warning" tamanho={16} className="mt-1" />
         <span>{item.erro ? descreverErroItem(item.erro) : 'Aguardando dados da API'}</span>
       </div>
       <div>
@@ -130,7 +130,7 @@ export default function RedeJardins({
             onClick={onTentarNovamente}
             className="inline-flex items-center gap-2 self-start rounded-full border border-[var(--cor-borda)] px-3 py-2 text-sm font-medium hover:bg-[var(--cor-superficie-suave)] sm:self-auto"
           >
-            <MdRefresh className="h-4 w-4" aria-hidden="true" />
+            <IconeMaterial nome="refresh" tamanho={16} />
             Tentar novamente
           </button>
         )}

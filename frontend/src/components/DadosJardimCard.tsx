@@ -1,9 +1,4 @@
-import {
-  MdBatteryFull,
-  MdCalendarToday,
-  MdSchedule,
-  MdWaterDrop,
-} from 'react-icons/md'
+import IconeMaterial from './IconeMaterial'
 import {
   formatarDataHora,
   NIVEL_MAXIMO_JARDIM_CM,
@@ -139,11 +134,11 @@ export default function DadosJardimCard({
             {temData && (
               <>
                 <span className="inline-flex items-center gap-2">
-                  <MdCalendarToday className="h-4 w-4" aria-hidden="true" />
+                  <IconeMaterial nome="calendar_today" tamanho={16} />
                   Data {data}
                 </span>
                 <span className="inline-flex items-center gap-2">
-                  <MdSchedule className="h-4 w-4" aria-hidden="true" />
+                  <IconeMaterial nome="schedule" tamanho={16} />
                   Hora {hora}
                 </span>
               </>
@@ -155,7 +150,11 @@ export default function DadosJardimCard({
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-sm font-medium text-[var(--cor-texto)]">
-                <MdWaterDrop className="h-5 w-5 text-[var(--cor-texto-forte)]" aria-hidden="true" />
+                <IconeMaterial
+                  nome="water_drop"
+                  tamanho={20}
+                  className="text-[var(--cor-texto-forte)]"
+                />
                 Nível de Água
               </span>
               <span className="font-brand text-2xl font-bold tabular-nums text-[var(--cor-texto-forte)]">
@@ -184,7 +183,11 @@ export default function DadosJardimCard({
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-sm font-medium text-[var(--cor-texto)]">
-                <MdBatteryFull className="h-5 w-5 text-[#333333]" aria-hidden="true" />
+                <IconeMaterial
+                  nome="battery_full"
+                  tamanho={20}
+                  className="text-[#333333]"
+                />
                 Bateria Sensor Resistivo T1592
               </span>
               <span className="font-brand text-2xl font-bold tabular-nums text-[var(--cor-texto-forte)]">

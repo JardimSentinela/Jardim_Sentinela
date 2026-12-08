@@ -1,12 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  MdAdd,
-  MdCalendarToday,
-  MdClose,
-  MdDarkMode,
-  MdLightMode,
-  MdSchedule,
-} from 'react-icons/md'
+import IconeMaterial from './IconeMaterial'
 import logo1 from '../../assets/logo1.svg'
 
 export type TipoPainel = 'jardim' | 'cop'
@@ -116,9 +109,10 @@ export default function Navbar({
             >
               <span className="hidden sm:inline">Modo Claro</span>
             </button>
-            <MdLightMode
-              className="hidden h-5 w-5 text-[var(--cor-texto-forte)] sm:block"
-              aria-hidden="true"
+            <IconeMaterial
+              nome="light_mode"
+              tamanho={20}
+              className="hidden text-[var(--cor-texto-forte)] sm:block"
             />
             <button
               type="button"
@@ -140,7 +134,11 @@ export default function Navbar({
                 }`}
               />
             </button>
-            <MdDarkMode className="hidden h-5 w-5 text-[var(--cor-texto-forte)] sm:block" aria-hidden="true" />
+            <IconeMaterial
+              nome="dark_mode"
+              tamanho={20}
+              className="hidden text-[var(--cor-texto-forte)] sm:block"
+            />
             <button
               type="button"
               aria-label="Ativar modo escuro"
@@ -158,11 +156,19 @@ export default function Navbar({
 
           <div className="flex w-full flex-wrap items-center justify-start gap-x-4 gap-y-1 text-xs text-[var(--cor-texto)] sm:w-auto sm:justify-end sm:gap-4 sm:text-sm lg:justify-self-end">
             <span className="inline-flex items-center gap-1.5 sm:gap-2">
-              <MdCalendarToday className="h-5 w-5 text-[var(--cor-texto-suave)]" aria-hidden="true" />
+              <IconeMaterial
+                nome="calendar_today"
+                tamanho={20}
+                className="text-[var(--cor-texto-suave)]"
+              />
               Data <strong className="font-semibold">{formatarData(agora)}</strong>
             </span>
             <span className="inline-flex items-center gap-1.5 sm:gap-2">
-              <MdSchedule className="h-5 w-5 text-[var(--cor-texto-suave)]" aria-hidden="true" />
+              <IconeMaterial
+                nome="schedule"
+                tamanho={20}
+                className="text-[var(--cor-texto-suave)]"
+              />
               Hora <strong className="font-semibold tabular-nums">{formatarHora(agora)}</strong>
             </span>
           </div>
@@ -195,7 +201,7 @@ export default function Navbar({
                       onClick={() => onRemoverPainel(aba.id)}
                       className="rounded-full p-2 text-[var(--cor-texto-suave)] hover:bg-[var(--cor-superficie-suave)] hover:text-[var(--cor-texto-forte)]"
                     >
-                      <MdClose className="h-5 w-5" aria-hidden="true" />
+                      <IconeMaterial nome="close" tamanho={20} />
                     </button>
                   )}
                 </div>
@@ -212,7 +218,7 @@ export default function Navbar({
               onClick={() => setMenuAdicionarAberto((aberto) => !aberto)}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--cor-borda)] text-[var(--cor-texto-forte)] hover:bg-[var(--cor-superficie-suave)] sm:h-12 sm:w-12"
             >
-              <MdAdd className="h-7 w-7" aria-hidden="true" />
+              <IconeMaterial nome="add" tamanho={28} />
             </button>
             {menuAdicionarAberto && (
               <div

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { MdClose, MdKeyboardArrowDown, MdSearch, MdTune } from 'react-icons/md'
+import IconeMaterial from './components/IconeMaterial'
 import Navbar from './components/Navbar'
 import type { AbaPainel, TipoPainel } from './components/Navbar'
 import StatusCard from './components/StatusCard'
@@ -237,7 +237,7 @@ function App() {
 
               <label className="inline-flex items-center gap-2 rounded-full bg-[var(--cor-pill-fundo)] py-2 pl-2 pr-4 text-[var(--cor-pill-texto)]">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--cor-pill-circulo)] text-[var(--cor-pill-circulo-icone)]">
-                  <MdTune className="h-4 w-4" aria-hidden="true" />
+                  <IconeMaterial nome="tune" tamanho={16} />
                 </span>
                 <span className="text-sm">Selecione o Jardim</span>
                 <span className="relative inline-flex items-center">
@@ -254,9 +254,10 @@ function App() {
                       </option>
                     ))}
                   </select>
-                  <MdKeyboardArrowDown
-                    className="pointer-events-none absolute right-0 h-5 w-5"
-                    aria-hidden="true"
+                  <IconeMaterial
+                    nome="keyboard_arrow_down"
+                    tamanho={20}
+                    className="pointer-events-none absolute right-0"
                   />
                 </span>
               </label>
@@ -271,9 +272,10 @@ function App() {
               aria-label="Sinalização do Jardim Sentinela"
             >
               <div className="relative w-full max-w-xl" ref={areaBuscaRef}>
-                <MdSearch
-                  className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--cor-texto-suave)]"
-                  aria-hidden="true"
+                <IconeMaterial
+                  nome="search"
+                  tamanho={16}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--cor-texto-suave)]"
                 />
                 <input
                   type="text"
@@ -303,7 +305,7 @@ function App() {
                     }}
                     className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[var(--cor-texto-suave)] hover:bg-[var(--cor-superficie-suave)] hover:text-[var(--cor-texto)]"
                   >
-                    <MdClose className="h-4 w-4" aria-hidden="true" />
+                    <IconeMaterial nome="close" tamanho={16} />
                   </button>
                 )}
 

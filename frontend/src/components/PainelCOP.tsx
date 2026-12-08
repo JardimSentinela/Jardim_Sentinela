@@ -10,15 +10,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import {
-  MdCalendarToday,
-  MdDownload,
-  MdHome,
-  MdSchedule,
-  MdThunderstorm,
-  MdTraffic,
-} from 'react-icons/md'
-import type { IconType } from 'react-icons'
+import IconeMaterial from './IconeMaterial'
+import type { NomeIconeMaterial } from './IconeMaterial'
 import RotuloBarra from './RotuloBarra'
 import {
   formatarDataHora,
@@ -113,14 +106,14 @@ function escaparCelulaCsv(valor: string | number): string {
 }
 
 function MetricaRapida({
-  icone: Icone,
+  icone,
   rotulo,
   valor,
   unidade,
   atualizacao,
   corFundo,
 }: {
-  icone: IconType
+  icone: NomeIconeMaterial
   rotulo: string
   valor: string
   unidade?: string
@@ -133,7 +126,7 @@ function MetricaRapida({
       style={{ backgroundColor: corFundo }}
     >
       <div className="flex items-start gap-4">
-        <Icone className="h-10 w-10 shrink-0 text-white" aria-hidden="true" />
+        <IconeMaterial nome={icone} tamanho={40} className="text-white" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-white">{rotulo}</p>
           <p className="mt-3 flex flex-wrap items-baseline gap-2 text-white">
@@ -250,11 +243,11 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
                 <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
                   <span>Última atualização do estágio:</span>
                   <span className="inline-flex items-center gap-2">
-                    <MdCalendarToday className="h-4 w-4" aria-hidden="true" />
+                    <IconeMaterial nome="calendar_today" tamanho={16} />
                     Data {data}
                   </span>
                   <span className="inline-flex items-center gap-2">
-                    <MdSchedule className="h-4 w-4" aria-hidden="true" />
+                    <IconeMaterial nome="schedule" tamanho={16} />
                     Hora {hora}
                   </span>
                 </div>
@@ -279,7 +272,7 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MetricaRapida
-              icone={MdSchedule}
+              icone="schedule"
               rotulo="Chuva Últimas 24h"
               valor={formatarDecimal(cop.chuva24hMm)}
               unidade="mm"
@@ -287,7 +280,7 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
               corFundo="#504E4E"
             />
             <MetricaRapida
-              icone={MdThunderstorm}
+              icone="thunderstorm"
               rotulo="Chuva Máx. Últimas 24h"
               valor={formatarDecimal(cop.chuvaMax24hMm)}
               unidade="mm"
@@ -295,14 +288,14 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
               corFundo={corDemaisCards}
             />
             <MetricaRapida
-              icone={MdTraffic}
+              icone="traffic"
               rotulo="Trânsito na Cidade"
               valor={cop.transitoNaCidade}
               atualizacao={data === '--' ? '--' : `${data} · ${hora}`}
               corFundo={corDemaisCards}
             />
             <MetricaRapida
-              icone={MdHome}
+              icone="home"
               rotulo="Abrigos"
               valor={String(cop.abrigosAtivos)}
               unidade="Ativos"
@@ -340,7 +333,7 @@ export default function PainelCOP({ cop, className = '' }: PainelCOPProps) {
               disabled={dadosSemestre.length === 0}
               className="inline-flex items-center gap-2 rounded-full border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-4 py-2 text-sm font-semibold text-[var(--cor-texto)] transition-colors hover:bg-[var(--cor-superficie-suave)] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <MdDownload className="h-5 w-5" aria-hidden="true" />
+              <IconeMaterial nome="download" tamanho={20} />
               Baixar Histórico
             </button>
           </div>

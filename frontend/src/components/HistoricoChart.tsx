@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { MdArrowUpward, MdDownload, MdRefresh } from 'react-icons/md'
+import IconeMaterial from './IconeMaterial'
 import RotuloBarra from './RotuloBarra'
 import { calcularDominioEixoY } from './historicoChartUtils'
 import { NIVEL_MAXIMO_JARDIM_CM } from '../types/jardim'
@@ -221,7 +221,7 @@ export default function HistoricoChart({
             disabled={pontos.length === 0}
             className="inline-flex items-center gap-2 rounded-full border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-4 py-2 text-sm font-semibold text-[var(--cor-texto)] transition-colors hover:bg-[var(--cor-superficie-suave)] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <MdDownload className="h-5 w-5" aria-hidden="true" />
+            <IconeMaterial nome="download" tamanho={20} />
             Baixar Histórico
           </button>
         </div>
@@ -243,7 +243,7 @@ export default function HistoricoChart({
                 onClick={onTentarNovamente}
                 className="inline-flex items-center gap-2 rounded-full border border-[var(--cor-borda)] bg-[var(--cor-superficie)] px-4 py-2 text-sm font-medium text-[var(--cor-texto)] hover:bg-[var(--cor-superficie-suave)]"
               >
-                <MdRefresh className="h-5 w-5" aria-hidden="true" />
+                <IconeMaterial nome="refresh" tamanho={20} />
                 Tentar novamente
               </button>
             )}
@@ -260,9 +260,10 @@ export default function HistoricoChart({
         ) : (
           <div className="overflow-x-auto pb-1">
             <div className="relative w-full min-w-0">
-              <MdArrowUpward
-                className="pointer-events-none absolute left-[64px] top-3 h-5 w-5 -translate-x-1/2 text-[var(--cor-texto-suave)]"
-                aria-hidden="true"
+              <IconeMaterial
+                nome="arrow_upward"
+                tamanho={20}
+                className="pointer-events-none absolute left-[64px] top-3 -translate-x-1/2 text-[var(--cor-texto-suave)]"
               />
               <div className="h-[280px] sm:h-[360px]">
                 <ResponsiveContainer width="100%" height="100%">

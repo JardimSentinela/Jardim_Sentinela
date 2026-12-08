@@ -1,10 +1,5 @@
-import {
-  MdHelpOutline,
-  MdRemove,
-  MdSchedule,
-  MdTrendingDown,
-  MdTrendingUp,
-} from 'react-icons/md'
+import IconeMaterial from './IconeMaterial'
+import type { NomeIconeMaterial } from './IconeMaterial'
 import { informacoesTendencia, normalizarTendencia } from '../types/jardim'
 
 interface IndicadorTendenciaProps {
@@ -23,16 +18,16 @@ export default function IndicadorTendencia({
   const info = informacoesTendencia(tendencia)
   const normalizada = normalizarTendencia(tendencia)
 
-  const Icone =
+  const icone: NomeIconeMaterial =
     normalizada === 'SUBINDO'
-      ? MdTrendingUp
+      ? 'trending_up'
       : normalizada === 'DESCENDO'
-        ? MdTrendingDown
+        ? 'trending_down'
         : normalizada === 'ESTAVEL'
-          ? MdRemove
+          ? 'remove'
           : normalizada === 'DESATUALIZADO'
-            ? MdSchedule
-            : MdHelpOutline
+            ? 'schedule'
+            : 'help'
 
   return (
     <span
@@ -40,7 +35,7 @@ export default function IndicadorTendencia({
       style={{ backgroundColor: info.cor, color: info.corTexto }}
       title={info.descricao}
     >
-      <Icone className="h-4 w-4" aria-hidden="true" />
+      <IconeMaterial nome={icone} tamanho={16} />
       {info.titulo}
     </span>
   )
