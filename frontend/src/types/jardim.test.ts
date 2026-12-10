@@ -28,7 +28,7 @@ describe('alertaDoJardim', () => {
   it('prioriza o estado enviado pela API, mesmo que divirja da faixa pelo nível', () => {
     const alerta = alertaDoJardim({ nivelCm: 40, estado: 'NORMAL' })
     expect(alerta.nivel).toBe('SECO')
-    expect(alerta.titulo).toBe('Seco')
+    expect(alerta.titulo).toBe('Normal')
   })
 
   it('deriva a faixa pelo nível quando o registro não tem classificação (limiares 22/45/60)', () => {

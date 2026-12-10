@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { ChevronDown, Search, X } from 'lucide-react'
+import IconeMaterial from './components/IconeMaterial'
 import Navbar from './components/Navbar'
-import type { AbaPainel } from './components/Navbar'
+import type { AbaPainel, TipoPainel } from './components/Navbar'
 import StatusCard from './components/StatusCard'
 import DadosJardimCard from './components/DadosJardimCard'
 import HistoricoChart from './components/HistoricoChart'
@@ -17,6 +17,10 @@ import {
 
 const JARDINS_DISPONIVEIS = JARDINS_MONITORADOS
 const CHAVE_TEMA = 'jardim-sentinela-tema'
+const ABAS_INICIAIS: AbaPainel[] = [
+  { id: 'jardim', tipo: 'jardim', rotulo: 'Painel Jardim Sentinela', inicial: true },
+  { id: 'cop', tipo: 'cop', rotulo: 'Painel COP', inicial: true },
+]
 
 type JardimId = JardimMonitoradoId
 
@@ -36,17 +40,6 @@ function lerTemaInicial(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-/**
- * No modo escuro, clareia a cor do estado com o azul-claro oficial
- * (#4CC7FB) para o destaque do gráfico manter contraste sobre #353443.
- */
-function corDestaqueDoGrafico(cor: string | undefined, escuro: boolean): string | undefined {
-  if (!cor) {
-    return undefined
-  }
-  return escuro ? `color-mix(in srgb, ${cor} 55%, #4cc7fb)` : cor
-}
-
 function StatusConexao({
   conectado,
   verificando,
@@ -61,10 +54,10 @@ function StatusConexao({
       : 'API indisponível'
 
   const cor = verificando
-    ? 'text-[var(--cor-texto-suave)]'
+    ? 'text-[var(--cor-texto-suave)] dark:text-white/80'
     : conectado
-      ? 'text-[#005b7f] dark:text-[#4cc7fb]'
-      : 'text-[#9a3412] dark:text-[#fdba74]'
+      ? 'text-[#006083] dark:text-white'
+      : 'text-[#9a3412] dark:text-[#ffd0c2]'
 
   return (
     <span
@@ -83,11 +76,16 @@ function StatusConexao({
 
 function App() {
   const [temaEscuro, setTemaEscuro] = useState<boolean>(lerTemaInicial)
-  const [abaAtiva, setAbaAtiva] = useState<AbaPainel>('jardim')
-  const [jardimSelecionado, setJardimSelecionado] = useState<JardimId>('J01')
+  const [abas, setAbas] = useState<AbaPainel[]>(ABAS_INICIAIS)
+  const [abaAtivaId, setAbaAtivaId] = useState('jardim')
+  const [jardinsPorAba, setJardinsPorAba] = useState<Record<string, JardimId>>({
+    jardim: 'J01',
+  })
   const [busca, setBusca] = useState('')
   const [buscaAberta, setBuscaAberta] = useState(false)
   const areaBuscaRef = useRef<HTMLDivElement>(null)
+  const contadorPainelRef = useRef(0)
+  const jardimSelecionado = jardinsPorAba[abaAtivaId] ?? 'J01'
 
   const {
     jardim,
@@ -101,7 +99,7 @@ function App() {
     refetch,
   } = useJardimData(jardimSelecionado, {
     intervaloPollingMs: 5000,
-    limiteHistorico: 100,
+    limiteHistorico: 1000,
   })
 
   const {
@@ -141,7 +139,7 @@ function App() {
   const conectado = !erroJardim && !errorRede && !verificandoConexao
 
   function selecionarJardim(id: JardimId) {
-    setJardimSelecionado(id)
+    setJardinsPorAba((atuais) => ({ ...atuais, [abaAtivaId]: id }))
     setBusca('')
     setBuscaAberta(false)
   }
@@ -161,39 +159,94 @@ function App() {
     }
   }
 
-  function trocarAba(aba: AbaPainel) {
-    setAbaAtiva(aba)
+  function trocarAba(id: string) {
+    const aba = abas.find((item) => item.id === id)
+    if (aba?.tipo === 'jardim') {
+      setJardinsPorAba((atuais) =>
+        atuais[id] ? atuais : { ...atuais, [id]: jardimSelecionado },
+      )
+    }
+    setAbaAtivaId(id)
     setBuscaAberta(false)
   }
+
+  function adicionarPainel(tipo: TipoPainel) {
+    contadorPainelRef.current += 1
+    const rotuloBase = tipo === 'jardim' ? 'Painel Jardim Sentinela' : 'Painel COP'
+    const rotulosExistentes = new Set(
+      abas.filter((aba) => aba.tipo === tipo).map((aba) => aba.rotulo),
+    )
+    let rotulo = rotuloBase
+    if (rotulosExistentes.has(rotuloBase)) {
+      let sufixo = 2
+      while (rotulosExistentes.has(`${rotuloBase} ${sufixo}`)) {
+        sufixo += 1
+      }
+      rotulo = `${rotuloBase} ${sufixo}`
+    }
+    const novaAba: AbaPainel = {
+      id: `${tipo}-extra-${contadorPainelRef.current}`,
+      tipo,
+      rotulo,
+      inicial: false,
+    }
+    setAbas((atuais) => [...atuais, novaAba])
+    if (tipo === 'jardim') {
+      setJardinsPorAba((atuais) => ({
+        ...atuais,
+        [novaAba.id]: jardimSelecionado,
+      }))
+    }
+    setAbaAtivaId(novaAba.id)
+  }
+
+  function removerPainel(id: string) {
+    const removidas = abas.filter((aba) => aba.id !== id)
+    setAbas(removidas)
+    setJardinsPorAba((atuais) => {
+      const proximas = { ...atuais }
+      delete proximas[id]
+      return proximas
+    })
+    if (abaAtivaId === id) {
+      setAbaAtivaId(removidas[removidas.length - 1]?.id ?? 'jardim')
+    }
+  }
+
+  const painelAtivo = abas.find((aba) => aba.id === abaAtivaId) ?? ABAS_INICIAIS[0]
 
   return (
     <div className="min-h-screen bg-[var(--cor-fundo)]">
       <Navbar
         temaEscuro={temaEscuro}
         onDefinirTema={setTemaEscuro}
-        abaAtiva={abaAtiva}
+        abas={abas}
+        abaAtivaId={abaAtivaId}
         onMudarAba={trocarAba}
+        onAdicionarPainel={adicionarPainel}
+        onRemoverPainel={removerPainel}
       />
 
       <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        {abaAtiva === 'jardim' ? (
+        {painelAtivo.tipo === 'jardim' ? (
           <>
             <div className="mb-4 flex flex-wrap items-center gap-4">
-              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              <h1 className="titulo-secao text-2xl font-bold tracking-tight sm:text-3xl">
                 Monitoramento Jardim Sentinela
               </h1>
 
-              <label className="inline-flex items-center gap-2 rounded-full border border-[var(--cor-borda)] bg-[var(--cor-superficie)] py-2 pl-4 pr-3">
-                <span className="text-sm text-[var(--cor-texto-suave)]">
-                  Selecione o Jardim
+              <label className="inline-flex items-center gap-2 rounded-full bg-[var(--cor-pill-fundo)] py-2 pl-2 pr-4 text-[var(--cor-pill-texto)]">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--cor-pill-circulo)] text-[var(--cor-pill-circulo-icone)]">
+                  <IconeMaterial nome="tune" tamanho={16} />
                 </span>
-                <div className="relative">
+                <span className="text-sm">Selecione o Jardim</span>
+                <span className="relative inline-flex items-center">
                   <select
                     value={jardimSelecionado}
                     onChange={(evento) =>
                       selecionarJardim(evento.target.value as JardimId)
                     }
-                    className="cursor-pointer appearance-none bg-transparent pr-5 text-sm font-semibold text-[var(--cor-texto-forte)] focus:outline-none"
+                    className="cursor-pointer appearance-none bg-transparent pr-5 text-sm font-semibold text-[var(--cor-pill-texto)] focus:outline-none"
                   >
                     {JARDINS_DISPONIVEIS.map((id) => (
                       <option key={id} value={id}>
@@ -201,11 +254,12 @@ function App() {
                       </option>
                     ))}
                   </select>
-                  <ChevronDown
-                    className="pointer-events-none absolute right-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--cor-texto-suave)]"
-                    aria-hidden="true"
+                  <IconeMaterial
+                    nome="keyboard_arrow_down"
+                    tamanho={20}
+                    className="pointer-events-none absolute right-0"
                   />
-                </div>
+                </span>
               </label>
 
               <div className="sm:ml-auto">
@@ -213,81 +267,105 @@ function App() {
               </div>
             </div>
 
-            <div className="relative mb-6 w-full max-w-md" ref={areaBuscaRef}>
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--cor-texto-suave)]"
-                aria-hidden="true"
-              />
-              <input
-                type="text"
-                role="combobox"
-                aria-label="Busca Rápida por Jardins"
-                aria-expanded={buscaAberta}
-                aria-controls="lista-sugestoes-jardins"
-                aria-autocomplete="list"
-                autoComplete="off"
-                placeholder="Busca Rápida por Jardins"
-                value={busca}
-                onChange={(evento) => {
-                  setBusca(evento.target.value)
-                  setBuscaAberta(true)
-                }}
-                onFocus={() => setBuscaAberta(true)}
-                onKeyDown={aoTeclarNaBusca}
-                className="h-11 w-full rounded-full border border-[var(--cor-borda)] bg-[var(--cor-superficie)] pl-10 pr-10 text-sm text-[var(--cor-texto)] shadow-sm placeholder:text-[var(--cor-texto-suave)] focus:border-[var(--cor-foco)]"
-              />
-              {busca && (
-                <button
-                  type="button"
-                  aria-label="Limpar busca"
-                  onClick={() => {
-                    setBusca('')
-                    setBuscaAberta(false)
+            <section
+              className="card mb-6 p-4 sm:p-6"
+              aria-label="Sinalização do Jardim Sentinela"
+            >
+              <div className="relative w-full max-w-xl" ref={areaBuscaRef}>
+                <IconeMaterial
+                  nome="search"
+                  tamanho={16}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--cor-texto-suave)]"
+                />
+                <input
+                  type="text"
+                  role="combobox"
+                  aria-label="Busca Rápida por Jardins"
+                  aria-expanded={buscaAberta}
+                  aria-controls="lista-sugestoes-jardins"
+                  aria-autocomplete="list"
+                  autoComplete="off"
+                  placeholder="Busca Rápida por Jardins"
+                  value={busca}
+                  onChange={(evento) => {
+                    setBusca(evento.target.value)
+                    setBuscaAberta(true)
                   }}
-                  className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[var(--cor-texto-suave)] hover:bg-[var(--cor-superficie-suave)] hover:text-[var(--cor-texto)]"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )}
+                  onFocus={() => setBuscaAberta(true)}
+                  onKeyDown={aoTeclarNaBusca}
+                  className="h-11 w-full rounded-full border border-[var(--cor-borda-busca)] bg-[var(--cor-superficie)] pl-10 pr-10 text-sm text-[var(--cor-texto)] placeholder:text-[var(--cor-texto-suave)] focus:border-[var(--cor-foco)]"
+                />
+                {busca && (
+                  <button
+                    type="button"
+                    aria-label="Limpar busca"
+                    onClick={() => {
+                      setBusca('')
+                      setBuscaAberta(false)
+                    }}
+                    className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[var(--cor-texto-suave)] hover:bg-[var(--cor-superficie-suave)] hover:text-[var(--cor-texto)]"
+                  >
+                    <IconeMaterial nome="close" tamanho={16} />
+                  </button>
+                )}
 
-              {buscaAberta && (
-                <ul
-                  id="lista-sugestoes-jardins"
-                  role="listbox"
-                  aria-label="Jardins disponíveis"
-                  className="absolute left-0 right-0 z-30 mt-2 overflow-hidden rounded-xl border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-1 shadow-lg"
-                >
-                  {jardinsFiltrados.length > 0 ? (
-                    jardinsFiltrados.map((id) => {
-                      const ativo = id === jardimSelecionado
-                      return (
-                        <li
-                          key={id}
-                          role="option"
-                          aria-selected={ativo}
-                          tabIndex={-1}
-                          onMouseDown={(evento) => {
-                            evento.preventDefault()
-                            selecionarJardim(id)
-                          }}
-                          className={`cursor-pointer rounded-lg px-3 py-2 text-sm transition-colors ${
-                            ativo
-                              ? 'bg-[var(--cor-superficie-suave)] font-semibold text-[var(--cor-texto-forte)]'
-                              : 'text-[var(--cor-texto)] hover:bg-[var(--cor-superficie-suave)]'
-                          }`}
-                        >
-                          Jardim {id}
-                        </li>
-                      )
-                    })
-                  ) : (
-                    <li className="px-3 py-2 text-sm text-[var(--cor-texto-suave)]">
-                      Nenhum jardim encontrado.
-                    </li>
-                  )}
-                </ul>
-              )}
-            </div>
+                {buscaAberta && (
+                  <ul
+                    id="lista-sugestoes-jardins"
+                    role="listbox"
+                    aria-label="Jardins disponíveis"
+                    className="absolute left-0 right-0 z-30 mt-2 overflow-hidden rounded-xl border border-[var(--cor-borda)] bg-[var(--cor-superficie)] p-1 shadow-lg"
+                  >
+                    {jardinsFiltrados.length > 0 ? (
+                      jardinsFiltrados.map((id) => {
+                        const ativo = id === jardimSelecionado
+                        return (
+                          <li
+                            key={id}
+                            role="option"
+                            aria-selected={ativo}
+                            tabIndex={-1}
+                            onMouseDown={(evento) => {
+                              evento.preventDefault()
+                              selecionarJardim(id)
+                            }}
+                            className={`cursor-pointer rounded-lg px-3 py-2 text-sm transition-colors ${
+                              ativo
+                                ? 'bg-[var(--cor-superficie-suave)] font-semibold text-[var(--cor-texto-forte)]'
+                                : 'text-[var(--cor-texto)] hover:bg-[var(--cor-superficie-suave)]'
+                            }`}
+                          >
+                            Jardim {id}
+                          </li>
+                        )
+                      })
+                    ) : (
+                      <li className="px-3 py-2 text-sm text-[var(--cor-texto-suave)]">
+                        Nenhum jardim encontrado.
+                      </li>
+                    )}
+                  </ul>
+                )}
+              </div>
+
+              <div className="mt-5 border-t border-[var(--cor-borda)] pt-5">
+                <StatusCard
+                  jardimId={jardimSelecionado}
+                  jardim={jardim}
+                  alerta={alerta}
+                  loading={loading && !jardim}
+                  erro={erroJardim}
+                  semLeituras={semLeituras}
+                  onTentarNovamente={() => void refetch()}
+                />
+              </div>
+            </section>
+
+            <DadosJardimCard
+              jardim={jardim}
+              loading={loading && !jardim}
+              className="mb-6"
+            />
 
             <RedeJardins
               itens={itensRede}
@@ -302,32 +380,16 @@ function App() {
               className="mb-6"
             />
 
-            <div className="grid gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <StatusCard
-                  jardim={jardim}
-                  alerta={alerta}
-                  loading={loading && !jardim}
-                  erro={erroJardim}
-                  semLeituras={semLeituras}
-                  onTentarNovamente={() => void refetch()}
-                />
-              </div>
-              <div className="lg:col-span-7">
-                <DadosJardimCard jardim={jardim} loading={loading && !jardim} />
-              </div>
-            </div>
+            <HistoricoChart
+              key={jardimSelecionado}
+              jardimId={jardimSelecionado}
+              historico={historico}
+              loading={loading && historico.length === 0}
+              error={erroHistorico}
+              onTentarNovamente={() => void refetch()}
+              className="mb-6"
+            />
 
-            <div className="mt-6">
-              <HistoricoChart
-                jardimId={jardimSelecionado}
-                historico={historico}
-                loading={loading && historico.length === 0}
-                corDestaque={corDestaqueDoGrafico(alerta?.cor, temaEscuro)}
-                error={erroHistorico}
-                onTentarNovamente={() => void refetch()}
-              />
-            </div>
           </>
         ) : (
           <PainelCOP cop={cop} />
