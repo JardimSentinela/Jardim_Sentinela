@@ -6,6 +6,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
 import br.edu.cesar.jardimsentinela.config.TendenciaProperties;
+import br.edu.cesar.jardimsentinela.exception.JardimNaoEncontradoException;
 import br.edu.cesar.jardimsentinela.gerador.SimulaRedeJardins;
 import static br.edu.cesar.jardimsentinela.demo.DemonstracaoService.*;
 
@@ -68,7 +69,16 @@ class DemonstracaoServiceTests {
         for (int i = 0; i < 260; i++) { clock.passar(5); demo.avancar(); }
         assertEquals(240, demo.historico("J01", 1000).size());
         assertEquals(3, demo.historico("J01", 3).size());
-        assertThrows(ResponseStatusException.class, () -> demo.jardim("J99"));
+        assertThrows(JardimNaoEncontradoException.class, () -> demo.jardim("J99"));
+        assertThrows(JardimNaoEncontradoException.class, () -> demo.historico("J99", 100));
+    }
+    @Test void semSessaoAtivaResponde404DeJardimSemLeiturasEmDetalheEHistorico() {
+        assertThrows(JardimNaoEncontradoException.class, () -> demo.jardim("J01"));
+        assertThrows(JardimNaoEncontradoException.class, () -> demo.historico("J01", 100));
+        demo.iniciar(Roteiro.COMPARAR_ESTADOS);
+        demo.encerrar();
+        assertThrows(JardimNaoEncontradoException.class, () -> demo.jardim("J01"));
+        assertThrows(JardimNaoEncontradoException.class, () -> demo.historico("J01", 100));
     }
     @Test void classificadorPreservaHistereseDoFirmware() {
         assertEquals(1, SimulaRedeJardins.classificar(22, 0));

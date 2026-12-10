@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import br.edu.cesar.jardimsentinela.config.TendenciaProperties;
 import br.edu.cesar.jardimsentinela.dto.JardimResponse;
+import br.edu.cesar.jardimsentinela.exception.JardimNaoEncontradoException;
 import br.edu.cesar.jardimsentinela.gerador.SimulaRedeJardins;
 import br.edu.cesar.jardimsentinela.tendencia.CalculadoraTendencia;
 import br.edu.cesar.jardimsentinela.tendencia.LeituraNivel;
@@ -134,7 +135,7 @@ public class DemonstracaoService {
     }
     public synchronized JardimResponse jardim(String id) {
         var lista = historicos.get(indice(id));
-        if (lista.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Demonstração sem leituras.");
+        if (lista.isEmpty()) throw new JardimNaoEncontradoException(id);
         var ultima = lista.get(lista.size() - 1);
         List<LeituraNivel> niveis = lista.stream().map(a -> new LeituraNivel(
                 a.nivelCm(), a.timestampDispositivo(), a.recebidoEm(), a.sensorId(), true)).toList();
@@ -150,13 +151,14 @@ public class DemonstracaoService {
     }
     public synchronized List<Amostra> historico(String id, int limite) {
         var lista = historicos.get(indice(id));
+        if (lista.isEmpty()) throw new JardimNaoEncontradoException(id);
         int quantidade = Math.min(lista.size(), Math.max(1, Math.min(240, limite)));
         var resultado = new ArrayList<Amostra>();
         for (int i = lista.size() - 1; i >= lista.size() - quantidade; i--) resultado.add(lista.get(i));
         return List.copyOf(resultado);
     }
     private int indice(String id) {
-        if (id == null || !id.matches("J0[1-4]")) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Jardim de demonstração inexistente.");
+        if (id == null || !id.matches("J0[1-4]")) throw new JardimNaoEncontradoException(id);
         return id.charAt(2) - '1';
     }
     private ResponseStatusException conflito(String mensagem) {

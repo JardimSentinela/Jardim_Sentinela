@@ -18,7 +18,8 @@ def request(base, path, body=None, post=False):
             raw = response.read().decode()
             return response.status, json.loads(raw) if raw.startswith(('{', '[')) else raw
     except urllib.error.HTTPError as e:
-        return e.code, e.read().decode()
+        raw = e.read().decode()
+        return e.code, json.loads(raw) if raw.startswith(('{', '[')) else raw
 
 with tempfile.TemporaryFile() as log:
     processos = []
@@ -44,6 +45,8 @@ with tempfile.TemporaryFile() as log:
             assert request(base, '/api/leituras', {'idJardim': 'J01', 'idSensor': 'S-real', 'nivelAgua': 7,
                 'bateria': 80, 'estado': 'NORMAL'})[0] == 201
             reais = request(base, '/api/leituras')[1]
+            vazio_status, vazio = request(base, '/api/demo/jardins/J01')
+            assert vazio_status == 404 and vazio['erro'] == 'JARDIM_NAO_ENCONTRADO', vazio
             assert request(base, '/api/demo/iniciar', {'roteiro': 'INVALIDO'})[0] == 400
             assert request(base, '/api/demo/iniciar', {'roteiro': 'COMPARAR_ESTADOS'})[0] == 200
             assert request(base, '/api/demo/iniciar', {'roteiro': 'COMPARAR_ESTADOS'})[0] == 409
@@ -61,6 +64,9 @@ with tempfile.TemporaryFile() as log:
             assert len(request(base, '/api/demo/jardins/J01/leituras')[1]) == 1
             assert request(base, '/api/demo/encerrar', post=True)[1]['situacao'] == 'PARADO'
             assert request(base, '/api/demo/jardins')[1] == []
+            fim_status, fim = request(base, '/api/demo/jardins/J01')
+            assert fim_status == 404 and fim['erro'] == 'JARDIM_NAO_ENCONTRADO', fim
+            assert request(base, '/api/demo/jardins/J01/leituras')[0] == 404
             assert request(base, '/api/leituras')[1] == reais
             print('PASS: pausa, retomada, reset e encerramento preservam exatamente as leituras reais')
             assert request(base, '/api/demo/iniciar', {'roteiro': 'EVOLUCAO_CHUVA'})[1]['duracaoSegundos'] == 180
