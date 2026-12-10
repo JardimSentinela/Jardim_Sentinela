@@ -6,59 +6,77 @@
   :root {
     color-scheme: light;
     /* Canvas e superfícies — Guia de Estilo */
-    --cor-fundo: #f8f8f8;
+    --cor-fundo: #f4f4f4;
     --cor-superficie: #ffffff;
-    --cor-superficie-suave: #f8f8f8;
-    --cor-superficie-forte: #ededed;
+    --cor-superficie-suave: #f4f4f4;
+    --cor-superficie-forte: #e3e3e3;
 
     /* Texto — Guia de Estilo */
     --cor-texto: #333333;
-    --cor-texto-forte: #071d41;
-    --cor-texto-suave: #5b5b66;
+    --cor-texto-forte: #333333;
+    --cor-texto-suave: #504e4e;
+    /* Títulos de seção diretamente sobre o fundo da página. */
+    --cor-titulo-secao: #333333;
 
     /* Estrutura */
-    --cor-borda: #e6e6e6;
-    --cor-borda-forte: #d4d4d4;
-    --cor-trilha: #ececec;
-    --cor-barra-neutra: #d1d5db;
+    --cor-borda: rgba(80, 78, 78, 0.2);
+    --cor-borda-forte: rgba(80, 78, 78, 0.4);
+    --cor-borda-busca: rgba(80, 78, 78, 0.7);
+    --cor-trilha: rgba(217, 217, 217, 0.4);
+    --cor-barra-neutra: #b2b1b1;
+    --cor-barra-destaque: #05b911;
 
     /* Dados */
-    --cor-barra-agua: #005b7f;
-    --cor-barra-agua-suave: #bfe6f7;
+    --cor-barra-agua: #05b911;
+    --cor-barra-agua-suave: #b2b1b1;
 
     /* Paleta oficial dos estados */
-    --cor-seco: #e4b739;
-    --cor-enchendo: #30e4bc;
-    --cor-transbordando: #005b7f;
-    --cor-transbordando-claro: #4cc7fb;
-    --cor-alagado: #141781;
-    --cor-acento: #071d41;
+    --cor-seco: #94630f;
+    --cor-enchendo: #a7ffea;
+    --cor-transbordando: #006083;
+    --cor-alagado: #122663;
+    --cor-acento: #333333;
 
-    --cor-foco: #005b7f;
-    --cor-sombra: 7 29 65;
+    /* Pill de filtro no Modo Claro */
+    --cor-pill-fundo: #747272;
+    --cor-pill-texto: #ffffff;
+    --cor-pill-circulo: #ffffff;
+    --cor-pill-circulo-icone: #333333;
+
+    --cor-foco: #006083;
+    --cor-sombra: 51 51 51;
   }
 
   .dark {
     color-scheme: dark;
-    --cor-fundo: #2b2b36;
-    --cor-superficie: #353443;
-    --cor-superficie-suave: #3d3c4c;
-    --cor-superficie-forte: #474656;
+    --cor-fundo: #4f4a62;
+    --cor-superficie: #ffffff;
+    --cor-superficie-suave: #f4f4f4;
+    --cor-superficie-forte: #e3e3e3;
 
-    --cor-texto: #ffffff;
-    --cor-texto-forte: #ffffff;
-    --cor-texto-suave: #b8b7c6;
+    --cor-texto: #333333;
+    --cor-texto-forte: #333333;
+    --cor-texto-suave: #504e4e;
+    --cor-titulo-secao: #ffffff;
 
-    --cor-borda: #474656;
-    --cor-borda-forte: #5a5969;
-    --cor-trilha: #474656;
-    --cor-barra-neutra: #6b6a7a;
+    --cor-borda: rgba(80, 78, 78, 0.2);
+    --cor-borda-forte: rgba(80, 78, 78, 0.4);
+    --cor-borda-busca: rgba(80, 78, 78, 0.7);
+    --cor-trilha: rgba(217, 217, 217, 0.4);
+    --cor-barra-neutra: #b2b1b1;
+    --cor-barra-destaque: #05b911;
 
-    --cor-barra-agua: #4cc7fb;
-    --cor-barra-agua-suave: #3a6478;
+    --cor-barra-agua: #05b911;
+    --cor-barra-agua-suave: #b2b1b1;
 
-    --cor-foco: #4cc7fb;
-    --cor-sombra: 0 0 0;
+    /* Pill 'Selecione o Jardim' no fundo escuro do guia. */
+    --cor-pill-fundo: #ffffff;
+    --cor-pill-texto: #333333;
+    --cor-pill-circulo: #333333;
+    --cor-pill-circulo-icone: #ffffff;
+
+    --cor-foco: #a7ffea;
+    --cor-sombra: 51 51 51;
   }
 
   * {
@@ -73,10 +91,16 @@
 
   body {
     @apply m-0 min-h-screen bg-[var(--cor-fundo)] font-sans text-[var(--cor-texto)] antialiased;
+    font-size: 20px;
+    line-height: 1.4;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  .dark body {
+    color: #ffffff;
   }
 
   #root {
@@ -100,18 +124,18 @@
   }
 
   ::selection {
-    @apply bg-[#4cc7fb]/30 text-[var(--cor-texto-forte)];
+    @apply bg-[#a7ffea]/30 text-[#333333];
   }
 
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
   }
 
   ::-webkit-scrollbar-thumb {
     background-color: var(--cor-borda-forte);
     border-radius: 9999px;
-    border: 3px solid transparent;
+    border: 4px solid transparent;
     background-clip: content-box;
   }
 
@@ -124,7 +148,17 @@
   .card {
     @apply rounded-2xl border bg-[var(--cor-superficie)];
     border-color: var(--cor-borda);
-    box-shadow: 0 1px 2px rgb(var(--cor-sombra) / 0.04);
+    box-shadow: 0px 4px 4px 0px rgba(51, 51, 51, 0.1);
+  }
+
+  .dark .card,
+  .dark header {
+    --cor-texto: #333333;
+    --cor-texto-forte: #333333;
+    --cor-texto-suave: #504e4e;
+    --cor-borda: rgba(80, 78, 78, 0.2);
+    --cor-borda-forte: rgba(80, 78, 78, 0.4);
+    --cor-borda-busca: rgba(80, 78, 78, 0.7);
   }
 }
 
@@ -135,5 +169,27 @@
 
   .text-forte {
     color: var(--cor-texto-forte);
+  }
+
+  /* Título diretamente sobre o fundo da página: #333 no claro, #FFF no escuro. */
+  .titulo-secao {
+    color: var(--cor-titulo-secao);
+  }
+
+  /* O guia define 18 px como piso tipográfico para todos os textos. */
+  .text-xs,
+  .text-sm,
+  .text-base,
+  .text-lg {
+    font-size: 20px !important;
+    line-height: 1.4;
+  }
+
+  .text-3xl {
+    font-size: 32px !important;
+  }
+
+  .font-medium {
+    font-weight: 400 !important;
   }
 }

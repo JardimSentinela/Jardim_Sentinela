@@ -57,7 +57,7 @@ beforeEach(() => {
 })
 
 describe('useJardimData', () => {
-  it('expõe os dados reais e usa o estado da API (NORMAL → Seco)', async () => {
+  it('expõe os dados reais e usa o estado da API (NORMAL → Normal)', async () => {
     fetchJardimMock.mockResolvedValue(jardim)
     fetchHistoricoMock.mockResolvedValue([leitura])
 
